@@ -1,5 +1,5 @@
 // 遊びの中身（絵も音も知らない。node だけで動く）
-import {CFG} from './cfg.js?v=2026-12-25a';
+import {CFG} from './cfg.js?v=2026-12-25b';
 const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,PI=Math.PI,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export function makeSim(lv=1,seed=1){
   let rs=seed*7919+13;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
@@ -70,7 +70,7 @@ export function makeSim(lv=1,seed=1){
     const near=pick(CFG.melee.range+.0);
     // よける
     if(p.buf.dodge>0&&free_&&p.cool<=0&&p.act!=='hit'||p.buf.dodge>0&&p.act==='hit'&&p.t>.2){
-      p.buf.dodge=0;const th=threatened(L.just);const a=m>.25?Math.atan2(i.x,i.y):p.face+PI;p.dx=Math.sin(a);p.dz=Math.cos(a);p.back=m<=.25;p.act='dodge';p.t=0;p.combo=0;p.spin=rnd()<.5?-1:1;if(p.air){p.vy=Math.min(p.vy,0)}ev('dodge');if(S.bt>0){if(S.btN)endSlow()}else if(th)just(th)}
+      p.buf.dodge=0;const th=threatened(L.just);const a=m>.25?Math.atan2(i.x,i.y):p.face+PI;p.dx=Math.sin(a);p.dz=Math.cos(a);p.back=m<=.25;p.act='dodge';p.t=0;{const n=alive().filter(e=>dist(e)<9).sort((a,b)=>dist(a)-dist(b))[0];p.face=n?Math.atan2(n.x-p.x,n.z-p.z):p.back?p.face:a}p.combo=0;p.spin=rnd()<.5?-1:1;if(p.air){p.vy=Math.min(p.vy,0)}ev('dodge');if(S.bt>0){if(S.btN)endSlow()}else if(th)just(th)}
     // ジャンプ
     else if(p.buf.jump>0&&free_&&!p.air&&!(S.bt>0&&S.bt<0)){p.buf.jump=0;p.act=null;p.air=true;p.vy=C.jump;p.airT=0;p.flip=m>.4&&p.aim<=0?1:0;ev('jump')}
     // ひっさつ

@@ -1,28 +1,28 @@
 from sdf import *
 import sys
 C40,S40=np.cos(np.radians(40)),np.sin(np.radians(40))
-SH=A(.178,1.468,-.012);D=A(S40,-C40,0);U=A(0,0,1);PN=A(-C40,-S40,0)
+SH=A(.160,1.428,-.014);D=A(S40,-C40,0);U=A(0,0,1);PN=A(-C40,-S40,0)
 EL=SH+D*.29;WR=EL+D*.262
 HP=A(.088,.965,0);KN=A(.098,.53,.012);AN=A(.102,.095,-.018);TO=A(.108,.03,.115)
 B={'hips':(0,.985,0),'spine':(0,1.12,-.008),'chest':(0,1.29,-.012),'neck':(0,1.53,-.024),'head':(0,1.60,-.006)}
 PAR={'spine':'hips','chest':'spine','neck':'chest','head':'neck'}
 for s,k in((1,'L'),(-1,'R')):
     m=lambda v:(float(v[0]*s),float(v[1]),float(v[2]))
-    for n,v,pa in(('clav',A(.03,1.465,.0),'chest'),('arm',SH,'clav'+k),('fore',EL,'arm'+k),('hand',WR,'fore'+k),('thigh',HP,'hips'),('shin',KN,'thigh'+k),('foot',AN,'shin'+k),('toe',TO,'foot'+k)):B[n+k]=m(v);PAR[n+k]=pa
+    for n,v,pa in(('clav',A(.03,1.445,.0),'chest'),('arm',SH,'clav'+k),('fore',EL,'arm'+k),('hand',WR,'fore'+k),('thigh',HP,'hips'),('shin',KN,'thigh'+k),('foot',AN,'shin'+k),('toe',TO,'foot'+k)):B[n+k]=m(v);PAR[n+k]=pa
 # ネクタイと上着のすそ
 TY=[1.475,1.375,1.27,1.165]
 FL={'fA':(.105,.098),'sA':(.163,.0),'bA':(.075,-.112)}
 WY,MY=1.09,.95
 XR=lambda p:np.stack([np.abs(p[...,0]),p[...,1],p[...,2]],-1)
-JT=[[.795,.183,.125,.128,0,2.3],[.88,.176,.121,.126,-.002,2.3],[.97,.168,.114,.12,-.004,2.3],[1.09,.14,.1,.104,-.004,2.25],[1.17,.146,.105,.107,-.006,2.3],[1.3,.17,.119,.119,-.01,2.4],[1.4,.178,.114,.12,-.014,2.5],[1.455,.158,.092,.104,-.016,2.4],[1.5,.11,.072,.082,-.02,2.2],[1.535,.07,.062,.068,-.024,2]]
+JT=[[.795,.172,.125,.128,0,2.3],[.88,.166,.121,.126,-.002,2.3],[.97,.159,.114,.12,-.004,2.3],[1.09,.137,.098,.102,-.004,2.2],[1.17,.139,.105,.107,-.006,2.3],[1.3,.163,.116,.116,-.01,2.35],[1.37,.163,.112,.116,-.013,2.35],[1.42,.150,.099,.108,-.015,2.3],[1.46,.122,.083,.094,-.018,2.2],[1.5,.090,.070,.080,-.021,2.1],[1.535,.066,.062,.068,-.024,2]]
 def torso(q):return loft(q,JT)
 def sleeve(q,off=0):
     s=((q-SH)@D);u=q[...,2]
     r=.0024*np.sin(s*92+u*30)*np.exp(-((s-.285)/.07)**2)+.0028*np.sin(s*130-u*40)*np.exp(-((s-.5)/.06)**2)
-    d=su(cap(q,SH,EL,.066,.052),cap(q,EL,WR+D*-.004,.052,.0395),.02);return d-r-off
+    d=su(cap(q,SH,EL,.0545,.047),cap(q,EL,WR+D*-.004,.047,.0415),.02);return d-r-off
 def jout(p):
     q=XR(p);d=torso(q)
-    d=su(d,ell(q,(.146,1.477,-.014),(.062,.033,.060)),.03)
+    d=su(d,cap(q,(.055,1.497,-.022),(.146,1.436,-.015),.030,.044),.035)
     d=su(d,np.maximum(sleeve(q),((q-WR)@D)),.028)
     return d
 OPY=[.79,.9,1.0,1.09,1.2,1.3,1.4,1.5,1.56];OPX=[.105,.082,.062,.05,.05,.058,.062,.05,.04]
@@ -37,10 +37,10 @@ def jacket(p):
 def slab(p,off,th): return np.abs(jout(p)-off)-th
 LP=[(.05,1.512),(.066,1.30),(.05,1.14),(.045,1.10),(.062,1.16),(.099,1.30),(.118,1.425),(.082,1.418),(.088,1.45),(.078,1.5),(.062,1.535)]
 def lapel(p):
-    q=XR(p);d=np.maximum(poly2(q[...,0]-.0,q[...,1],LP),slab(p,.004,.0042));return np.maximum(d,-p[...,2]-.0)
+    q=XR(p);d=np.maximum(poly2(q[...,0]-.0,q[...,1],LP),slab(p,.0055,.0046));return np.maximum(d,-p[...,2]-.0)
 def colj(p): # 上着のえり（首のうしろ）
     q=XR(p);n=cap(q,(0,1.44,-.036),(0,1.66,-.012),.0655);y=p[...,1]
-    d=np.abs(n-.006)-.0045;return np.maximum(np.maximum(d,p[...,2]-.034),np.maximum(y-1.557-.10*(p[...,2]+.05)*0,1.49-y))
+    d=np.abs(n-.006)-.0045;return np.maximum(np.maximum(d,p[...,2]-.034),np.maximum(y-1.556+.5*np.maximum(p[...,2]+.035,0),1.49-y))
 def neckc(q):return cap(q,(0,1.44,-.036),(0,1.66,-.012),.0565)
 def collar(p):
     q=XR(p);y=p[...,1];n=neckc(q);top=1.570-.24*(p[...,2]+.06)
@@ -195,10 +195,10 @@ if __name__=='__main__':
     def armW(v,extra=None):
         out={};r=np.zeros(len(v),F)
         for s,c in((1,'L'),(-1,'R')):
-            q=v*A(s,1,1);t=(q-SH)@D;rad=ln(q-SH-t[:,None]*D);on=ss(t,-.055,.05)*ss(q[:,0],.115,.185)*(1-ss(rad,.09,.14))
+            q=v*A(s,1,1);t=(q-SH)@D;rad=ln(q-SH-t[:,None]*D);on=ss(t,-.055,.05)*ss(q[:,0],.098,.168)*(1-ss(rad,.09,.14))
             f=ss(t,.29-.035,.29+.035);h=ss(t,.552-.012,.552+.02)
             out['arm'+c]=on*(1-f);out['fore'+c]=on*f*(1-h);out['hand'+c]=on*h;r+=on
-            cl=ss(q[:,0],.05,.15)*ss(q[:,1],1.36,1.46)*(1-on)*.75;out['clav'+c]=cl;r+=cl
+            cl=ss(q[:,0],.05,.15)*ss(q[:,1],1.33,1.43)*(1-on)*.75;out['clav'+c]=cl;r+=cl
         return out,np.clip(1-r,0,1)
     def jw(v):
         a,r=armW(v);t=torsoW(v);y=v[:,1];d=dict(a)
@@ -213,7 +213,7 @@ if __name__=='__main__':
     J_=lambda v,a:np.where((v[:,1]<1.19)&(torso(XR(v))<-.0065),.12,a)
     BK=(.0125,.013,.0165);aof=lambda v,n,f=allf,k=1.:ao(v,n,f,k=k)
     v,f,n=mesh(jacket,(-.6,.77,-.17),(.6,1.56,.17),.0034,5200);O.add('jacket',v,f,n,BK,.55,0,*jw(v),J_(v,aof(v,n)))
-    v,f,n=mesh(lapel,(-.14,1.08,.0),(.14,1.56,.14),.0022,900);O.add('lapel',v,f,n,(.032,.034,.042),.28,0,*jw(v),aof(v,n))
+    v,f,n=mesh(lapel,(-.14,1.08,.0),(.14,1.56,.14),.0022,1700);g_=grad(jout,v,.004);k_=((g_*n).sum(-1)>.35)[:,None];n=np.where(k_,g_,n);O.add('lapel',v,f,n,(.032,.034,.042),.28,0,*jw(v),aof(v,n))
     v,f,n=mesh(colj,(-.09,1.48,-.13),(.09,1.57,.05),.0022,900);O.add('colj',v,f,n,(.016,.017,.021),.45,0,*W(BL,len(v),{'chest':1-ss(v[:,1],1.5,1.56)*.35,'neck':ss(v[:,1],1.5,1.56)*.35}),aof(v,n))
     v,f,n=mesh(shirt,(-.15,.98,0),(.15,1.54,.14),.004,700);O.add('shirt',v,f,n,(.8,.82,.86),.8,0,*W(BL,len(v),torsoW(v)),aof(v,n,[jacket,collar],.9))
     v,f,n=mesh(collar,(-.09,1.46,-.12),(.09,1.6,.08),.0022,900);O.add('collar',v,f,n,(.84,.86,.9),.75,0,*W(BL,len(v),{'chest':1-ss(v[:,1],1.49,1.57)*.55,'neck':ss(v[:,1],1.49,1.57)*.55}),aof(v,n,[jacket,headf],.7))
@@ -224,12 +224,12 @@ if __name__=='__main__':
     v,f,n=mesh(shoe,(-.18,-.005,-.12),(.18,.13,.24),.0024,1300);z=v[:,2];d={}
     for s,c in((v[:,0]>0,'L'),(v[:,0]<=0,'R')):t=ss(z,.085,.13);d['foot'+c]=s*(1-t);d['toe'+c]=s*t
     O.add('shoe',v,f,n,(.012,.011,.012),.18,0,*W(BL,len(v),d),aof(v,n,[shoe,pants]))
-    v,f,n=mesh(hand,(-.68,.9,-.06),(.68,1.12,.08),.0021,2600)
+    v,f,n=mesh(hand,(-.68,.86,-.06),(.68,1.12,.08),.0021,2600)
     SK=A(.62,.37,.25)
     d={}
     for s,c in((v[:,0]>0,'L'),(v[:,0]<=0,'R')):d['hand'+c]=s*1.
     O.add('hand',v,f,n,SK,.5,0,*W(BL,len(v),d),aof(v,n,[hand])*(.35+.65*ss(ln(v*A(0,1,1)+A(1,0,0)*np.abs(v[:,:1])-WR),.02,.05)))
-    v,f,n=mesh(cuff,(-.6,.98,-.05),(.6,1.1,.05),.0022,420);O.add('cuff',v,f,n,(.84,.86,.9),.7,0,*W(BL,len(v),{'foreL':(v[:,0]>0)*1.,'foreR':(v[:,0]<=0)*1.}),aof(v,n,[jacket,hand],.7))
+    v,f,n=mesh(cuff,(-.6,.94,-.05),(.6,1.1,.05),.0022,420);O.add('cuff',v,f,n,(.84,.86,.9),.7,0,*W(BL,len(v),{'foreL':(v[:,0]>0)*1.,'foreR':(v[:,0]<=0)*1.}),aof(v,n,[jacket,hand],.7))
     # 頭
     hd=lambda v:W(BL,len(v),{'neck':1-ss(v[:,1],1.55,1.61),'head':ss(v[:,1],1.55,1.61)})
     v,f,n=mesh(headf,(-.1,1.46,-.13),(.1,1.85,.13),.0017,4600)

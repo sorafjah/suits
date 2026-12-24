@@ -1,11 +1,11 @@
-export const VERSION='2026-12-25a';
+export const VERSION='2026-12-25b';
 // 調整値はここ
 export const CFG={
   arena:{x:5.4,z0:-13,z1:7},
   hero:{hp:100,run:5.6,aim:3.6,acc:38,turn:16,jump:6.3,g:15.5,hang:.42,airAcc:16},
   gun:{gap:.125,dmg:9,range:15,push:.5},
   melee:{range:2.0,step:[ {d:.27,hit:.085,dmg:24,kb:2.2,stop:.05},{d:.33,hit:.12,dmg:28,kb:3,stop:.06},{d:.56,hit:.24,dmg:48,kb:9,stop:.12} ]},
-  dodge:{d:.42,len:3.3,inv0:0,inv1:.36,cool:.1},
+  dodge:{d:.52,len:3.5,inv0:0,inv1:.36,cool:.1},
   slow:{world:.055,hero:.85,time:2.3,shots:16,gap:.1,dmg:30,hold:.42},   // ギリギリよけ → 時間がとまる → 弾をためる → いっせいに当たる
   special:{hold:.4,d:2.7,world:.3,dmg:17,n:11,r:13},
   gauge:{dmg:.085,just:16,kill:2.5},

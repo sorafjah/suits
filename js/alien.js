@@ -1,5 +1,5 @@
 // モンスターの動き（sim の内部データ st / t で動かす）
-import {T,V,Q,Limb,Gait,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-25a';
+import {T,V,Q,Limb,Gait,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-25b';
 const D=Math.PI/180,E=(x,y,z,o='YXZ')=>new T.Euler(x,y,z,o);
 const M={hy:0,hz:0,bp:0,by:0,br:0,cy:0,cp:0,hp:0,hyw:0,hr:0,L:[.50,.92,.34],R:[-.50,.92,.34],cl:0};
 const P={

@@ -1,13 +1,13 @@
 import * as T from './three.js';
-import {CFG,VERSION} from './cfg.js?v=2026-12-25a';
-import {makeSim} from './sim.js?v=2026-12-25a';
-import {loadBin,bodyMat,makeRig} from './rig.js?v=2026-12-25a';
-import {makeHero,makeGun} from './hero.js?v=2026-12-25a';
-import {makeAlien} from './alien.js?v=2026-12-25a';
-import {buildStage} from './stage.js?v=2026-12-25a';
-import {makePost} from './post.js?v=2026-12-25a';
-import {makeFx} from './fx.js?v=2026-12-25a';
-import * as au from './audio.js?v=2026-12-25a';
+import {CFG,VERSION} from './cfg.js?v=2026-12-25b';
+import {makeSim} from './sim.js?v=2026-12-25b';
+import {loadBin,bodyMat,makeRig} from './rig.js?v=2026-12-25b';
+import {makeHero,makeGun} from './hero.js?v=2026-12-25b';
+import {makeAlien} from './alien.js?v=2026-12-25b';
+import {buildStage} from './stage.js?v=2026-12-25b';
+import {makePost} from './post.js?v=2026-12-25b';
+import {makeFx} from './fx.js?v=2026-12-25b';
+import * as au from './audio.js?v=2026-12-25b';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a,b)=>v<a?a:v>b?b:v,qs=new URLSearchParams(location.search);
 const RED=0xff2a12,WARM=0xffd9a0,ICE=0xbdf3ff;
 // ---- 画質（重いときは 自動で下げる） ----

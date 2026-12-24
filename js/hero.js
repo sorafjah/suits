@@ -1,5 +1,5 @@
 // 主人公の動き。姿勢は「手足の先の位置」で書き、IKで骨にする
-import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-25a';
+import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-25b';
 const D=Math.PI/180,E=(x,y,z,o='YXZ')=>new T.Euler(x,y,z,o);
 // 姿勢：hy 腰の高さ, h 腰の回転[前後,ひねり,横], s 背中の回転, hd 頭, L/R 手の位置(むねの前が+z), gL/gR 銃の向き[上下,左右,手首のひねり], fL/fR 足首, kL/kR つま先の下がり, eL/eR ひじの向き
 const N={hx:0,hy:.965,hz:0,h:[0,0,0],s:[0,0,0],hd:[0,0,0],L:[.27,.86,.05],R:[-.27,.86,.05],gL:[-80,0,0],gR:[-80,0,0],eL:[.5,-.3,-1],eR:[-.5,-.3,-1],fL:[.11,.095,.02],fR:[-.11,.095,-.02],kL:0,kR:0,yL:12,yR:-12};
@@ -23,6 +23,8 @@ const P={
   // よける
   d0:mk({hy:.62,h:[16,0,0],s:[14,0,0],hd:[-10,0,0],L:[.42,.92,-.16],R:[-.42,.92,-.16],gL:[-30,30,0],gR:[-30,-30,0],fL:[.22,.095,.20],fR:[-.20,.17,-.34],kR:.85,eL:[1,.2,-.6],eR:[-1,.2,-.6]}),
   dB:mk({hy:.80,h:[-20,-16,0],s:[-10,8,0],hd:[24,6,0],L:[.36,1.16,.30],R:[-.38,1.10,.22],gL:[10,-10,0],gR:[0,6,0],fL:[.13,.24,.36],kL:-.2,fR:[-.13,.12,-.16],kR:.3}),
+  // 大きくのけぞる：腰を落として ひざから前へ。片手はねらい、片手は後ろへ流す
+  dL:mk({hy:.60,hz:.17,h:[-42,-6,0],s:[-50,-6,0],hd:[44,8,0],L:[.10,1.17,.14],R:[-.56,.52,-.50],gL:[4,-6,0],gR:[-30,-50,0],fL:[.17,.095,.12],fR:[-.20,.135,-.20],kR:.6,yL:20,yR:-26,eL:[1,-.1,-.5],eR:[-.4,-.3,1]}),
   // ジャンプ
   j0:mk({hy:1.0,h:[6,-12,0],s:[4,8,0],hd:[-4,4,0],L:[.44,1.24,.02],R:[-.42,1.16,-.06],gL:[-30,40,0],gR:[-40,-40,0],fL:[.11,.42,.26],kL:.6,fR:[-.11,.20,-.26],kR:1.0}),
   j1:mk({hy:.98,h:[2,-8,0],s:[8,6,0],hd:[6,2,0],L:[.46,1.30,.06],R:[-.46,1.26,.0],gL:[-20,40,0],gR:[-20,-40,0],fL:[.12,.20,.16],kL:.5,fR:[-.12,.28,-.16],kR:.8}),
@@ -74,7 +76,8 @@ export function makeHero(rig,guns){
       if(p.n===1)seq(act,t,[[0,P.b0],[.07,P.b0],[.13,P.b1],[.22,P.b1],[.42,P.ready]]);
       if(p.n===2){seq(act,t,[[0,P.c0],[.1,P.c0],[.2,P.c1,ei],[.30,P.c1],[.42,P.c2],[.6,P.c2]]);spin=-lerp(0,360,ss(t,.03,.40))*D}
       const d=[.27,.33,.56][p.n];const o=1-ss(t,d*.82,d*1.05);tw=lw=o;H.quick=t<.09}
-    else if(a==='dodge'){const u=p.t/.42;if(p.back){seq(act,p.t,[[0,P.dB],[.26,P.dB],[.42,P.ready]]);act.hy+=Math.sin(Math.min(1,u*1.3)*Math.PI)*.14;act.fR[1]+=Math.sin(Math.min(1,u*1.3)*Math.PI)*.12}else{cp(act,P.d0);spin=p.spin*360*D*ss(u,0,.92);act.h[2]=-Math.sin(u*3.1)*14}tw=lw=1-ss(u,.8,1.02)*.8}
+    else if(a==='dodge'){seq(act,p.t,[[0,P.ready],[.10,P.dL],[.6,P.dL]]);const u=ss(p.t,0,.12)*(1-ss(p.t,.38,.54)),c=Math.cos(p.yaw),s=Math.sin(p.yaw),sd=p.dx*c-p.dz*s;
+      act.h[2]-=sd*20*u;act.s[1]+=sd*14*u;act.fL[0]+=sd*.05*u;act.fR[0]+=sd*.05*u;tw=lw=1-ss(p.t,.38,.54)}
     else if(a==='hit'){cp(act,P.hit);tw=lw=1-ss(p.t,.16,.34)}
     else if(a==='down'){seq(act,p.t,[[0,P.hit],[.5,P.down],[9,P.down]]);tw=lw=1}
     else if(a==='special'){const d=2.7;seq(act,p.t,[[0,P.ready],[.34,P.x0],[.46,P.x0],[.60,P.x1],[2.0,P.x1],[2.16,P.x2],[2.55,P.x2],[2.7,P.ready]]);tw=lw=1;const u=clamp((p.t-.5)/1.55,0,1);spin=(u*u*(3-2*u))*4*360*D;if(p.t>.55&&p.t<2.05){act.gL[0]+=Math.sin(p.t*17)*14;act.L[1]+=Math.sin(p.t*17)*.12;act.gR[0]-=Math.sin(p.t*17)*14;act.R[1]-=Math.sin(p.t*17)*.12;act.hy+=Math.sin(p.t*9)*.03}}
@@ -110,6 +113,7 @@ export function makeHero(rig,guns){
       b.gL[0]=lerp(b.gL[0],up+rL*30,k);b.gR[0]=lerp(b.gR[0],up+rR*30,k);b.gL[1]=lerp(b.gL[1],-3.5,k);b.gR[1]=lerp(b.gR[1],3.5,k);b.gL[2]=lerp(b.gL[2],-14,k);b.gR[2]=lerp(b.gR[2],14,k);
       b.eL=[lerp(b.eL[0],.8,k),lerp(b.eL[1],-1,k),lerp(b.eL[2],-.2,k)];b.eR=[lerp(b.eR[0],-.8,k),lerp(b.eR[1],-1,k),lerp(b.eR[2],-.2,k)];
       b.s[0]=lerp(b.s[0],3-H.kick*4,k);b.s[1]=lerp(b.s[1],-b.h[1]*.9+(rR-rL)*-7,k);b.s[2]=lerp(b.s[2],0,k);b.hd[0]=lerp(b.hd[0],-2,k);b.hd[1]=lerp(b.hd[1],0,k);b.hy-=.035*k*(1-w)}
+    H.arch=(H.arch||0)+(((a==='dodge'||S.bt>0&&Math.hypot(S.input.x,S.input.y)<.3&&!p.air&&!a&&H.arch>.05)?1:0)-(H.arch||0))*(1-Math.exp(-(a==='dodge'?20:S.bt>0?1.5:9)*dt));if((!a||a==='dodge')&&!p.air&&H.arch>.01){const k=H.arch*(1-w*Math.min(1,Math.hypot(S.input.x,S.input.y)*1.5));b.hy-=.16*k;b.hz+=.10*k;b.h[0]-=26*k;b.s[0]-=30*k;b.hd[0]+=34*k;for(const o of[b.L,b.R]){o[1]-=.16*k;o[2]-=.24*k}}
     H.rec.L*=Math.exp(-17*dt);H.rec.R*=Math.exp(-17*dt);H.kick*=Math.exp(-15*dt);
     // 足：歩きの足（世界）→ 自分の座標へ
     const F=[];gait.f.forEach((f,i)=>{const k=i?'R':'L',dx=f.p.x-p.x,dz=f.p.z-p.z,o=b['f'+k];const pit=f.pitch,al=Math.max(0,pit);o[0]=dx*c-dz*s;o[1]=.095+f.y+Math.sin(al)*.125;o[2]=dx*s+dz*c+(1-Math.cos(al))*.10-Math.sin(al)*.02;b['k'+k]=pit;b['y'+k]=wrap(f.yaw-p.yaw)/D+(i?-1:1)*lerp(12,3,w)});
