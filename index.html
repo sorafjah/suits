@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1114">
+<title>ブラックタイ・ナイト</title>
+<meta name="description" content="雨の夜の街。黒スーツの男が、二丁拳銃でモンスターに立ち向かう3Dアクション。ギリギリでよけると、時間がとまる。">
+<meta property="og:title" content="ブラックタイ・ナイト"><meta property="og:image" content="https://sorafjah.github.io/suits/ogp.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2026-12-25a">
+</head>
+<body>
+<!-- build 2026-12-25a -->
+<canvas id="c"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-gun" viewBox="0 0 48 48"><path d="M5 13H43V21H40L38 24H25L22 30H20L18 41H7L11 24H7L5 20Z"/></symbol>
+<symbol id="i-jump" viewBox="0 0 48 48"><path d="M24 5 L40 23 H31 V34 H17 V23 H8 Z"/><path d="M11 42 H37" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></symbol>
+<symbol id="i-dodge" viewBox="0 0 48 48"><path d="M8 26 A16 16 0 1 1 24 41" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M1 22 L17 22 L9 35 Z"/></symbol>
+<g id="p-man"><circle cx="0" cy="-37" r="5"/><path d="M-5 -31H5L7 -13H-7Z M-6 -13H0L-3 5H-8Z M0 -13H6L10 4H5Z"/><path d="M-3 -39.4H5V-36.6H-3Z" fill="#fff"/></g>
+<g id="p-foe"><path d="M-7 -40L-3 -33L4 -34L9 -42L7 -30Q6 -23 1 -22Q-5 -24 -6 -31Z M-8 -21H8L5 -8L10 4H4L0 -5L-5 4H-11L-6 -8Z M-8 -20L-17 -9L-15 1L-20 -8L-14 -22Z M8 -20L15 -10L12 0L19 -9L13 -22Z"/><path d="M.2 -33V-25" stroke="#ff3a20" stroke-width="2.4"/></g>
+</defs></svg>
+<div id="hud" class="off">
+  <div id="tl"><div id="hp"><i id="hpG"></i><i id="hpF"></i></div><div id="ga"><i id="gaF"></i></div><div id="stock"></div></div>
+  <div id="rank"><b>D</b><div><i id="rkF"></i></div></div>
+  <div id="boss"><span>おやだま</span><div><i id="boF"></i></div></div>
+  <div id="corner"><button id="snd" aria-label="おと">♪</button><button id="help" aria-label="あそびかた">？</button></div>
+  <div id="pop"></div><div id="tip"></div>
+  <div id="pad"><div id="ring"></div><div id="nub"></div></div>
+  <div id="btns">
+    <button id="bJ" class="bt"><svg><use href="#i-jump"/></svg><span>ジャンプ</span></button>
+    <button id="bD" class="bt"><svg><use href="#i-dodge"/></svg><span>よける</span></button>
+    <button id="bF" class="bt"><svg><use href="#i-gun"/></svg><span>撃つ</span></button>
+  </div>
+</div>
+<div id="ver">v2026-12-25a</div>
+<div id="load" class="ov"><p>よみこみ中…</p></div>
+<div id="how" class="ov" hidden><div class="card">
+  <h1>ブラックタイ・ナイト<small>試作</small></h1>
+  <div class="cols"><div class="pics">
+    <svg class="pic" viewBox="0 0 330 104" role="img" aria-label="左がスティック、右がボタン"><rect width="330" height="104" fill="#1b2a30"/><circle cx="52" cy="46" r="32" fill="#ffffff14" stroke="#fff" stroke-width="2"/><circle cx="60" cy="39" r="14" fill="#fff"/><text x="52" y="96">うごく</text>
+      <g transform="translate(142,82)" fill="#0a0f11"><use href="#p-man"/><path d="M4 -27L24 -28V-24L5 -21Z"/></g><path d="M170 54H196" stroke="#ffd9a0" stroke-width="2.5" stroke-dasharray="8 4"/><g transform="translate(214,82)" fill="#dfe5e2"><use href="#p-foe"/></g><text x="176" y="96">ねらいは じどう</text>
+      <g class="b"><rect x="286" y="6" width="38" height="36" rx="5" fill="#2c4a54"/><rect x="286" y="48" width="38" height="36" rx="5" fill="#f2f6f6"/><rect x="242" y="48" width="38" height="36" rx="5" fill="#2c4a54"/></g><use href="#i-jump" x="296" y="8" width="18" height="18" color="#fff" fill="#fff"/><use href="#i-gun" x="296" y="50" width="18" height="18" color="#0a1114" fill="#0a1114"/><use href="#i-dodge" x="252" y="50" width="18" height="18" color="#fff" fill="#fff"/><text x="305" y="38" class="s">ジャンプ</text><text x="305" y="80" class="s k">撃つ</text><text x="261" y="80" class="s">よける</text></svg>
+    <svg class="pic" viewBox="0 0 330 112" role="img" aria-label="赤い輪がちぢんだらよける。時間がとまる。うちまくると、いっせいに当たる"><g><rect width="106" height="112" fill="#1b2a30"/><g transform="translate(36,78)" fill="#0a0f11"><use href="#p-man"/></g><ellipse cx="36" cy="82" rx="30" ry="8" fill="none" stroke="#ff3a20" stroke-width="3"/><path d="M8 72l9 4M64 72l-9 4M36 96v-6" stroke="#ff3a20" stroke-width="2.5"/><g transform="translate(82,80)" fill="#dfe5e2"><use href="#p-foe"/></g><text x="53" y="106">ちぢんだら よける</text><text x="10" y="17" class="n">1</text></g>
+      <g transform="translate(112)"><rect width="106" height="112" fill="#8f9899"/><g transform="translate(24,78)" fill="#0a0f11"><use href="#p-man"/><path d="M4 -27L20 -28V-24L5 -21Z"/></g><g transform="translate(86,80)" fill="#f3f5f4"><use href="#p-foe"/></g><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M50 42h10M56 50h10M48 58h10M60 34h8M62 64h8"/></g><text x="53" y="106" fill="#0a1114" class="k">とまる！ 撃ちまくれ</text><text x="10" y="17" class="n k">2</text></g>
+      <g transform="translate(224)"><rect width="106" height="112" fill="#1b2a30"/><g transform="translate(24,78) scale(-1,1)" fill="#0a0f11"><use href="#p-man"/></g><g transform="translate(80,72) rotate(38)" fill="#dfe5e2" opacity=".7"><use href="#p-foe"/></g><path d="M66 50l-14 -8M68 58h-18M72 40l-8 -14M92 38l8 -14M96 54l9 -2M70 68l-12 8" stroke="#ff3a20" stroke-width="3" stroke-linecap="round"/><text x="53" y="106">いっせいに 当たる</text><text x="10" y="17" class="n">3</text></g></svg>
+  </div><div class="side">
+    <p><b class="kf"><ruby>撃<rt>う</rt></ruby>つ</b>は おしっぱなしで OK。<ruby>近<rt>ちか</rt></ruby>い<ruby>敵<rt>てき</rt></ruby>には パンチと けり</p>
+    <p><ruby>青<rt>あお</rt></ruby>い ゲージが まんたんで、<b class="kf"><ruby>撃<rt>う</rt></ruby>つ</b> ながおし → <b>ひっさつ</b></p>
+    <p class="pc">キーボード：<b>やじるし</b>うごく　<b>Z</b>うつ　<b>X</b>よける　<b>スペース</b>ジャンプ</p>
+    <div id="lvR"><div class="seg" id="lv"><button>かんたん</button><button>ふつう</button><button>ほんき</button></div></div>
+    <button class="go" id="start">はじめる</button>
+  </div></div>
+</div></div>
+<div id="cont" class="ov" hidden><div class="card sm"><h1>つづける？</h1><div id="cN">10</div><button class="go" id="cY">つづける</button></div></div>
+<div id="end" class="ov" hidden><div class="card sm"><div class="res"><div id="eR">S</div><ul id="eL"></ul></div><button class="go" id="again">もう1かい</button><button class="go g2" id="back">むずかしさを えらぶ</button></div></div>
+<div id="rot" class="ov" hidden><div class="card sm"><svg viewBox="0 0 60 60" id="rotI"><rect x="8" y="19" width="44" height="22" rx="3"/><path d="M14 10 A28 28 0 0 1 46 10 M46 10 l-8 0 M46 10 l-1 -8"/></svg><h1>よこむきに してね</h1></div></div>
+<div id="err" class="ov" hidden><div class="card sm"><h1>よみこめませんでした</h1><p>もういちど ひらいてみてね</p></div></div>
+<script>window.addEventListener('error',function(){if(!window.__game)document.getElementById('err').hidden=false},true);window.addEventListener('unhandledrejection',function(){if(!window.__game)document.getElementById('err').hidden=false})</script>
+<script type="module" src="js/main.js?v=2026-12-25a"></script>
+</body>
+</html>
