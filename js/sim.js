@@ -1,5 +1,5 @@
 // 遊びの中身（絵も音も知らない。node だけで動く）
-import {CFG} from './cfg.js?v=2026-12-29c';
+import {CFG} from './cfg.js?v=2026-12-29d';
 const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,PI=Math.PI,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export function makeSim(lv=1,seed=1,stage=0){
   let rs=seed*7919+13;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
@@ -7,7 +7,7 @@ export function makeSim(lv=1,seed=1,stage=0){
   const mkProps=s=>CFG.areas.filter(a=>a.s===s).flatMap(a=>a.props.map(([type,x,z])=>{const c=CFG.props[type];return{id:++id,prop:true,type,x,z,hx:c.hx,hz:c.hz,hp:c.hp,max:c.hp,st:'ok',t:0,c,near:0}}));
   const S={lv,ev:[],t:0,real:0,world:1,bt:0,phase:'play',wave:-1,waveT:.9,queue:[],E:[],B:[],W:[],O:[],P:mkProps(stage),A,stage,area:A0,wi:0,go:false,  // P=物 O=敵の弾 A=今 動ける広さ
     input:{x:0,y:0,fire:false,fireP:false,jumpP:false,dodgeP:false},
-    stats:{just:0,kill:0,max:0,melee:0,hits:0,taken:0,time:0,cont:0,boom:0,broke:0},style:0,rank:0,score:0,stop:0,
+    stats:{just:0,kill:0,max:0,melee:0,hits:0,taken:0,time:0,cont:0,boom:0,broke:0,chain:0},style:0,rank:0,score:0,stop:0,kc:0,kcT:0,kcType:'',
     p:{x:0,y:0,z:A.start,vx:0,vy:0,vz:0,yaw:PI,hp:CFG.hero.hp,air:false,act:null,t:0,n:0,inv:0,cool:0,gauge:0,combo:0,comboT:0,fireT:0,hand:1,aim:0,tgt:null,hold:0,holdOk:false,dx:0,dz:1,shots:0,buf:{},airT:0,flip:0,face:PI}};
   const p=S.p,ev=(k,o={})=>S.ev.push({k,...o});
   const solid=o=>o.st==='ok'&&o.type!=='hyd'||o.type==='car';
@@ -36,6 +36,8 @@ export function makeSim(lv=1,seed=1,stage=0){
   // 物を こわす → まわりの敵を まとめて ふきとばす
   function hitProp(q,dmg){if(q.st!=='ok')return;q.hp-=dmg;q.flash=1;ev('phit',{q});if(q.hp>0)return;
     q.st='gone';q.t=0;q.jet=q.c.jet||0;let n=0;S.stats.broke++;p.gauge=Math.min(100,p.gauge+5);addStyle(5,'broke');ev('boom',{q});
+    const K=CFG.combo,same=S.kcT>0&&S.kcType===q.type;S.kc=S.kcT>0?S.kc+1:1;S.kcT=K.t;S.kcType=q.type;S.stats.chain=Math.max(S.stats.chain,S.kc);
+    if(S.kc>1){const pts=K.pts*S.kc*(same?K.same:1);S.score+=pts;ev('combo',{n:S.kc,same,pts})}
     for(const e of S.E){if(e.hp<=0||e.st==='spawn')continue;const ex=e.x-q.x,ez=e.z-q.z,d=gap(q,e);if(d<q.c.r){n++;hurt(e,q.c.dmg,{kb:q.c.kb*(1-.35*d/q.c.r),a:Math.atan2(ex,ez),kind:'blast',st:6})}}
     for(const o of S.P)if(o!==q&&o.st==='ok'&&gap(q,o)<q.c.r*.8&&q.type!=='hyd'&&q.c.r>0)o.fuse=.16+rnd()*.12;
     S.stats.boom+=n;q.n=n;if(n>1)ev('multi',{n})}
@@ -186,6 +188,7 @@ export function makeSim(lv=1,seed=1,stage=0){
     for(const q of S.W){for(const o of S.P)if(o.st==='ok'&&Math.abs(hyp(o.x-q.x,o.z-q.z)-q.r)<.5)hitProp(o,999);q.r+=CFG.foes.k.slam.v*dt;const d=hyp(q.x-p.x,q.z-p.z);if(!q.hit&&Math.abs(d-q.r)<.45&&p.y<.35){q.hit=true;damage(q.e,1)}}
     S.W=S.W.filter(q=>q.r<CFG.foes.k.slam.r);
     S.E=S.E.filter(e=>!e.gone);
+    if(S.kcT>0&&(S.kcT-=dt)<=0)S.kc=0;
     S.style=Math.max(0,S.style-CFG.style.decay*dt*(S.phase==='play'?1:0));let r=0;CFG.style.th.forEach((t,i)=>{if(S.style>=t)r=i});if(r!==S.rank){if(r>S.rank)ev('rank',{r});S.rank=r}S.stats.max=Math.max(S.stats.max,r);
     // なみ
     if(S.phase==='play'){const n=S.E.filter(e=>e.hp>0).length;
@@ -197,7 +200,7 @@ export function makeSim(lv=1,seed=1,stage=0){
       if(S.queue.length&&n<(S.bossW?4:CFG.maxAlive)){S.sp-=dt;if(S.sp<=0){spawn(S.queue.shift());S.sp=S.bossW?3.2:.35}}}
   };
   // つぎの面へ
-  S.next=()=>{S.stage++;S.area=CFG.areas.findIndex(a=>a.s===S.stage);Object.assign(A,{end:false},CFG.areas[S.area]);Object.assign(S,{wave:-1,wi:0,waveT:1.3,queue:[],E:[],B:[],W:[],O:[],P:mkProps(S.stage),go:false,phase:'play',bt:0,after:0,stop:0,bossW:false,style:0,rank:0,
-    stats:{just:0,kill:0,max:0,melee:0,hits:0,taken:0,time:0,cont:0,boom:0,broke:0}});Object.assign(p,{x:0,z:A.start,y:0,vx:0,vy:0,vz:0,air:false,act:null,t:0,hp:CFG.hero.hp,inv:1,yaw:PI,face:PI,tgt:null,fin:null,combo:0,aim:0});ev('area',{n:S.area})};
+  S.next=()=>{S.stage++;S.area=CFG.areas.findIndex(a=>a.s===S.stage);Object.assign(A,{end:false},CFG.areas[S.area]);Object.assign(S,{wave:-1,wi:0,waveT:1.3,queue:[],E:[],B:[],W:[],O:[],P:mkProps(S.stage),go:false,phase:'play',bt:0,after:0,stop:0,bossW:false,style:0,rank:0,kc:0,kcT:0,kcType:'',
+    stats:{just:0,kill:0,max:0,melee:0,hits:0,taken:0,time:0,cont:0,boom:0,broke:0,chain:0}});Object.assign(p,{x:0,z:A.start,y:0,vx:0,vy:0,vz:0,air:false,act:null,t:0,hp:CFG.hero.hp,inv:1,yaw:PI,face:PI,tgt:null,fin:null,combo:0,aim:0});ev('area',{n:S.area})};
   S.debug={hitProp,guarded,gap,bait,spawn,just,threatened,pick,hurt,shotTime};
   return S}

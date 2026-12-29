@@ -1,6 +1,6 @@
 // ちらかる物と破片：箱・缶・三角コーンが けられて、爆発で とびちる（見た目だけ。遊びの当たりは sim）
 import * as T from './three.js';
-import {fogify} from './stage.js?v=2026-12-29c';
+import {fogify} from './stage.js?v=2026-12-29d';
 const rn=(a,b)=>a+Math.random()*(b-a);
 export function makeDebris(scene){
   const mat=fogify(new T.MeshStandardMaterial({color:0xffffff,roughness:.45,metalness:.25})),N=[190,90,24];

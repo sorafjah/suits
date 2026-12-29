@@ -1,15 +1,15 @@
 import * as T from './three.js';
-import {CFG,VERSION} from './cfg.js?v=2026-12-29c';
-import {makeSim} from './sim.js?v=2026-12-29c';
-import {loadBin,loadMaps,bodyMat,makeRig} from './rig.js?v=2026-12-29c';
-import {makeHero,makeGun} from './hero.js?v=2026-12-29c';
-import {makeAlien} from './alien.js?v=2026-12-29c';
-import {buildStage} from './stage.js?v=2026-12-29c';
-import {makeProps} from './props.js?v=2026-12-29c';
-import {makeDebris} from './debris.js?v=2026-12-29c';
-import {makePost} from './post.js?v=2026-12-29c';
-import {makeFx} from './fx.js?v=2026-12-29c';
-import * as au from './audio.js?v=2026-12-29c';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29d';
+import {makeSim} from './sim.js?v=2026-12-29d';
+import {loadBin,loadMaps,bodyMat,makeRig} from './rig.js?v=2026-12-29d';
+import {makeHero,makeGun} from './hero.js?v=2026-12-29d';
+import {makeAlien} from './alien.js?v=2026-12-29d';
+import {buildStage} from './stage.js?v=2026-12-29d';
+import {makeProps} from './props.js?v=2026-12-29d';
+import {makeDebris} from './debris.js?v=2026-12-29d';
+import {makePost} from './post.js?v=2026-12-29d';
+import {makeFx} from './fx.js?v=2026-12-29d';
+import * as au from './audio.js?v=2026-12-29d';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a,b)=>v<a?a:v>b?b:v,qs=new URLSearchParams(location.search);
 const RED=0xff2a12,WARM=0xffd9a0,ICE=0xbdf3ff,GRN=0x2bff6e;
 // ---- 画質（重いときは 自動で下げる） ----
@@ -109,6 +109,7 @@ function events(){
     case'land':au.se.land();hero.landT=0;fx.ring(p.x,.04,p.z,.2,1,.4,ICE,{k:.8});for(let i=0;i<7;i++)fx.spark(v0.set(p.x,.06,p.z),1,2.4,ICE,{d:.35,w:.011});break;
     case'special':tipT=.01;au.se.special();pop('<small>ひっさつ</small>みだれうち','just');whiteF=.25;break;
     case'burst':{const N=9,o=e.n*.7;flash=1.3;fp.set(p.x,1.6,p.z);for(let i=0;i<N;i++){const a=o+i/N*6.283,r=9;v0.set(p.x+Math.sin(a)*.8,1.42,p.z+Math.cos(a)*.8);v1.set(p.x+Math.sin(a)*r,1.2+Math.sin(i*2)*.5,p.z+Math.cos(a)*r);fx.beam(v0,v1,.13,WARM,.02,{fly:true,k:3.2,rt:true})}for(const k of['L','R'])fx.star(hero.muzzle[k],.3,.08,WARM,{rt:true});au.se.shot();C.sh=1;fx.ring(p.x,1.35,p.z,.6,5,.35,WARM,{k:.5,real:true});break}
+    case'combo':{const c=$('kc');$('kcN').textContent='×'+e.n;$('kcP').textContent='+'+e.pts.toLocaleString();c.classList.toggle('same',e.same);c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');au.se.combo(e.n,e.same);break}
     case'rank':{const r=$('rank');r.className='r'+e.r;void r.offsetWidth;r.classList.add('bump');if(e.r>1)au.se.rank(e.r);break}
     case'down':au.music.slow(true);contT=10;$('cont').hidden=false;break;
     case'win':au.music.slow(false);au.music.level(.1);p.face=0;p.yaw=0;setTimeout(()=>mode==='play'&&S.phase==='win'&&au.se.glass(),2500);endT=4.1;$('hud').classList.add('off');break;
@@ -120,6 +121,7 @@ function hud(real){
   $('bF').style.setProperty('--h',f&&p.holdOk?Math.min(1,p.hold/CFG.special.hold):0);
   $('rank').firstElementChild.textContent=CFG.style.names[S.rank];$('rank').style.opacity=S.style>2?1:0;const th=CFG.style.th,a=th[S.rank],b=th[S.rank+1]??116;$('rkF').style.transform=`scaleX(${cl((S.style-a)/(b-a),0,1)})`;
   $('go').classList.toggle('on',goOn&&S.phase==='play');const bs=S.E.find(e=>e.boss);$('boss').classList.toggle('on',!!bs&&bs.hp>0);if(bs)$('boF').style.transform=`scaleX(${bs.hp/bs.max})`;
+  $('kc').classList.toggle('on',S.kc>1&&S.phase==='play');$('kcF').style.transform=`scaleX(${cl(S.kcT/CFG.combo.t,0,1)})`;
   $('stock').textContent=S.bt>0?'●'.repeat(S.btN):'';if(tipT>0&&(tipT-=real)<=0)$('tip').classList.remove('on')}
 // ---- 1こま ----
 function frame(real){
@@ -166,9 +168,9 @@ function begin(){$('how').hidden=$('end').hidden=true;S=makeSim(lv,(Date.now()%9
 function toTitle(){mode='how';$('cont').hidden=true;$('end').hidden=true;$('how').hidden=false;$('start').textContent='はじめる';$('lvR').hidden=false;fromHelp=false;$('hud').classList.add('off');au.music.slow(false);au.music.stop();pose()}
 // 1面ごとの まとめ。3面のあとは ぜんぶの合計
 const rankOf=s=>cl(Math.round(s.max-(s.taken>8?1:0)-s.cont*1.5+(s.taken===0?.5:0)),0,5);
-function finish(){mode='end';au.music.level(.05);const c={...S.stats,score:S.score-total.reduce((a,q)=>a+q.score,0)};total.push(c);const last=S.stage===2,sum=k=>total.reduce((a,q)=>a+q[k],0),all=last&&total.length>1,g=k=>all?sum(k):c[k],t=Math.round(g('time')),r=all?Math.round(total.reduce((a,q)=>a+rankOf(q),0)/total.length):rankOf(c);
+function finish(){mode='end';au.music.level(.05);const c={...S.stats,score:S.score-total.reduce((a,q)=>a+q.score,0)};total.push(c);const last=S.stage===2,sum=k=>total.reduce((a,q)=>k==='chain'?Math.max(a,q[k]):a+q[k],0),all=last&&total.length>1,g=k=>all?sum(k):c[k],t=Math.round(g('time')),r=all?Math.round(total.reduce((a,q)=>a+rankOf(q),0)/total.length):rankOf(c);
   $('eT').innerHTML=last?'ぜんぶ クリア！':(S.stage+1)+MEN+' クリア！';$('eR').textContent=CFG.style.names[r];
-  $('eL').innerHTML=`<li>こわした<b>${g('broke')}</b></li><li>まとめて ふきとばし<b>${g('boom')}</b></li><li>ギリギリよけ<b>${g('just')}</b></li><li>くらった<b>${g('taken')}</b></li><li>タイム<b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b></li><li>スコア<b>${(all?S.score:c.score).toLocaleString()}</b></li>`;
+  $('eL').innerHTML=`<li>こわした<b>${g('broke')}</b></li><li>さいだい コンボ<b>×${g('chain')}</b></li><li>まとめて ふきとばし<b>${g('boom')}</b></li><li>ギリギリよけ<b>${g('just')}</b></li><li>くらった<b>${g('taken')}</b></li><li>タイム<b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b></li><li>スコア<b>${(all?S.score:c.score).toLocaleString()}</b></li>`;
   $('again').innerHTML=last?'もう1かい':'つぎは '+(S.stage+2)+MEN;$('end').hidden=false}
 function next(){au.unlock();au.se.ui();if(S.stage===2)return start();$('end').hidden=true;$('fade').classList.add('on');setTimeout(()=>{S.next();clear();mode='play';C.cut=true;C.push=1;$('hpG').dataset.v=1;held.F=0;home();$('hud').classList.remove('off','slow');au.music.slow(false);events()},520)}
 let fromHelp=false;function openHow(p){fromHelp=p;paused=!!p;$('how').hidden=false;$('start').textContent=p?'つづける':'はじめる';$('lvR').hidden=!!p}

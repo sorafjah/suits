@@ -7,13 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1114">
 <title>黒服の夜</title>
 <meta name="description" content="雨の夜の街。黒スーツの男が、二丁拳銃でモンスターに立ち向かう3Dアクション。ギリギリでよけると、時間がとまる。">
-<meta property="og:title" content="黒服の夜"><meta property="og:image" content="https://sorafjah.github.io/suits/ogp.jpg?v=2026-12-29c">
+<meta property="og:title" content="黒服の夜"><meta property="og:image" content="https://sorafjah.github.io/suits/ogp.jpg?v=2026-12-29d">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2026-12-29c">
+<link rel="stylesheet" href="style.css?v=2026-12-29d">
 </head>
 <body>
-<!-- build 2026-12-29c -->
+<!-- build 2026-12-29d -->
 <canvas id="c"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-gun" viewBox="0 0 48 48"><path d="M5 13H43V21H40L38 24H25L22 30H20L18 41H7L11 24H7L5 20Z"/></symbol>
@@ -24,6 +24,7 @@
 </defs></svg>
 <div id="hud" class="off">
   <div id="tl"><div id="hp"><i id="hpG"></i><i id="hpF"></i></div><div id="ga"><i id="gaF"></i></div><div id="stock"></div></div>
+  <div id="kc"><small>こわしコンボ</small><b id="kcN">×2</b><span id="kcP">+120</span><em>おなじもの 2ばい！</em><div><i id="kcF"></i></div></div>
   <div id="rank"><b>D</b><div><i id="rkF"></i></div></div>
   <div id="boss"><span>おやだま</span><div><i id="boF"></i></div></div>
   <div id="corner"><button id="snd" aria-label="おと">♪</button><button id="help" aria-label="あそびかた">？</button></div>
@@ -36,7 +37,7 @@
   </div>
 </div>
 <div id="fade"></div>
-<div id="ver">v2026-12-29c</div>
+<div id="ver">v2026-12-29d</div>
 <div id="load" class="ov"><p>よみこみ中…</p></div>
 <div id="how" class="ov" hidden><div class="card">
   <h1>黒服の夜<small>試作</small></h1>
@@ -47,7 +48,7 @@
     <svg class="pic" viewBox="0 0 330 112" role="img" aria-label="赤い輪がちぢんだらよける。時間がとまる。うちまくると、いっせいに当たる"><g><rect width="106" height="112" fill="#1b2a30"/><g transform="translate(36,78)" fill="#0a0f11"><use href="#p-man"/></g><ellipse cx="36" cy="82" rx="30" ry="8" fill="none" stroke="#ff3a20" stroke-width="3"/><path d="M8 72l9 4M64 72l-9 4M36 96v-6" stroke="#ff3a20" stroke-width="2.5"/><g transform="translate(82,80)" fill="#dfe5e2"><use href="#p-foe"/></g><text x="53" y="106">ちぢんだら よける</text><text x="10" y="17" class="n">1</text></g>
       <g transform="translate(112)"><rect width="106" height="112" fill="#8f9899"/><g transform="translate(24,78)" fill="#0a0f11"><use href="#p-man"/><path d="M4 -27L20 -28V-24L5 -21Z"/></g><g transform="translate(86,80)" fill="#f3f5f4"><use href="#p-foe"/></g><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M50 42h10M56 50h10M48 58h10M60 34h8M62 64h8"/></g><text x="53" y="106" fill="#0a1114" class="k">とまる！ うちまくれ</text><text x="10" y="17" class="n k">2</text></g>
       <g transform="translate(224)"><rect width="106" height="112" fill="#1b2a30"/><g transform="translate(24,78) scale(-1,1)" fill="#0a0f11"><use href="#p-man"/></g><g transform="translate(80,72) rotate(38)" fill="#dfe5e2" opacity=".7"><use href="#p-foe"/></g><path d="M66 50l-14 -8M68 58h-18M72 40l-8 -14M92 38l8 -14M96 54l9 -2M70 68l-12 8" stroke="#ff3a20" stroke-width="3" stroke-linecap="round"/><text x="53" y="106">いっせいに あたる</text><text x="10" y="17" class="n">3</text></g></svg>
-    <svg class="pic" viewBox="0 0 330 74" role="img" aria-label="車を撃つと、まわりの敵がふきとぶ。大きい敵は弾をはじくので、よけてすきをつくる"><rect width="162" height="74" fill="#1b2a30"/><g transform="translate(20,56) scale(.8)" fill="#0a0f11"><use href="#p-man"/><path d="M4 -27L24 -28V-24L5 -21Z"/></g><path d="M42 34H62" stroke="#ffd9a0" stroke-width="2.5" stroke-dasharray="7 4"/><path d="M66 52v-11l9-3 7-10h22l9 10 10 3v11z" fill="#d99a18"/><path d="M85 31h8v7H80zM96 31h6l6 7H96z" fill="#0a0f11"/><circle cx="78" cy="53" r="5" fill="#0a0f11"/><circle cx="112" cy="53" r="5" fill="#0a0f11"/><path d="M94 26V12M108 27l8-11M80 27l-8-11" stroke="#ffb84a" stroke-width="3" stroke-linecap="round"/><g transform="translate(144,40) rotate(35) scale(.7)" fill="#dfe5e2"><use href="#p-foe"/></g><text x="81" y="69">くるまや ドラムかんで ドカン！</text>
+    <svg class="pic" viewBox="0 0 330 74" role="img" aria-label="車を撃つと、まわりの敵がふきとぶ。大きい敵は弾をはじくので、よけてすきをつくる"><rect width="162" height="74" fill="#1b2a30"/><g transform="translate(20,56) scale(.8)" fill="#0a0f11"><use href="#p-man"/><path d="M4 -27L24 -28V-24L5 -21Z"/></g><path d="M42 34H62" stroke="#ffd9a0" stroke-width="2.5" stroke-dasharray="7 4"/><path d="M66 52v-11l9-3 7-10h22l9 10 10 3v11z" fill="#d99a18"/><path d="M85 31h8v7H80zM96 31h6l6 7H96z" fill="#0a0f11"/><circle cx="78" cy="53" r="5" fill="#0a0f11"/><circle cx="112" cy="53" r="5" fill="#0a0f11"/><path d="M94 26V12M108 27l8-11M80 27l-8-11" stroke="#ffb84a" stroke-width="3" stroke-linecap="round"/><g transform="translate(144,40) rotate(35) scale(.7)" fill="#dfe5e2"><use href="#p-foe"/></g><text x="81" y="69">つづけて こわすと コンボ！</text>
       <g transform="translate(168)"><rect width="162" height="74" fill="#1b2a30"/><g transform="translate(18,56) scale(.8)" fill="#0a0f11"><use href="#p-man"/><path d="M4 -27L24 -28V-24L5 -21Z"/></g><path d="M40 34H70M70 34l-9-13" stroke="#ffd9a0" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/><g transform="translate(94,53) scale(1.15)" fill="#dfe5e2"><use href="#p-foe"/></g><path d="M118 30h14m-6-6l7 6-7 6" stroke="#fff" stroke-width="3" fill="none"/><use href="#i-dodge" x="137" y="19" width="22" height="22" color="#fff" fill="#fff"/><text x="81" y="69">はじく てきは よけて すきを</text></g></svg>
   </div><div class="side">
     <p><b class="kf"><ruby>撃<rt>う</rt></ruby>つ</b>は おしっぱなしで OK。<ruby>近<rt>ちか</rt></ruby>い<ruby>敵<rt>てき</rt></ruby>には パンチと けり</p>
@@ -62,6 +63,6 @@
 <div id="rot" class="ov" hidden><div class="card sm"><svg viewBox="0 0 60 60" id="rotI"><rect x="8" y="19" width="44" height="22" rx="3"/><path d="M14 10 A28 28 0 0 1 46 10 M46 10 l-8 0 M46 10 l-1 -8"/></svg><h1>よこむきに してね</h1></div></div>
 <div id="err" class="ov" hidden><div class="card sm"><h1>よみこめませんでした</h1><p>もういちど ひらいてみてね</p></div></div>
 <script>window.addEventListener('error',function(){if(!window.__game)document.getElementById('err').hidden=false},true);window.addEventListener('unhandledrejection',function(){if(!window.__game)document.getElementById('err').hidden=false})</script>
-<script type="module" src="js/main.js?v=2026-12-29c"></script>
+<script type="module" src="js/main.js?v=2026-12-29d"></script>
 </body>
 </html>

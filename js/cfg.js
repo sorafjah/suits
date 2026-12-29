@@ -1,4 +1,4 @@
-export const VERSION='2026-12-29c';
+export const VERSION='2026-12-29d';
 // 調整値はここ
 const claw=(wind,dash,len,rec,reach)=>({wind,dash,len,rec,reach});
 export const CFG={
@@ -31,6 +31,7 @@ export const CFG={
     {id:'iriguchi',s:0,end:true,x:3.9,z0:-24.5,z1:-9.5,enter:-11,waves:['bss','gsgsss','rssss'],props:[['hyd',3.3,-12.6],['car',-2.9,-15.2],['car',2.9,-19.6],['vend',-3.4,-21.6]]},
     {id:'homu',s:1,end:true,x:3.7,z0:-14,z1:6,start:4.6,waves:['ssgs','bsgs','ssssgg','ussss'],props:[['vend',3.2,1.2],['crate',-3.1,1.4],['kiosk',-2.5,-3.4],['vend',3.2,-5.6],['drum',-3.2,-8.2],['drum',-2.5,-8.7],['vend',3.2,-11.6]]},
     {id:'densha',s:2,end:true,x:3.5,z0:-13,z1:6,start:4.2,waves:['sssss','gsgss','bsbgs','kssssss'],props:[['drum',3.0,1.0],['crate',-2.9,1.6],['drum',-3.0,-2.6],['drum',-2.3,-3.0],['crate',2.9,-3.8],['drum',3.0,-6.8],['drum',2.4,-7.4],['crate',-2.8,-8.0],['drum',-3.0,-11.2]]}],
+  combo:{t:3.5,pts:60,same:2},   // こわしコンボ：t秒いないに つぎを こわすと つづく。pts×コンボ数、同じ物が続くと same倍
   heal:25,maxAlive:6,
   cam:{fov:38,back:7.2,up:3.05,look:1.15,ahead:2.2},
 };

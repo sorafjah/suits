@@ -43,6 +43,7 @@ export const se={
   jump(){if(!X)return;noi(T(),.16,.2,'bandpass',500,1500,{q:1,a:.03})},land(){if(!X)return;noi(T(),.12,.28,'lowpass',1500,200);noi(T()+.01,.22,.10,'highpass',2500,4500)},
   foot(r){if(!X)return;const t=T();noi(t,.045,.07+.06*r,'bandpass',R(700,1000),380,{q:1.2});noi(t+.01,.10,.035+.03*r,'highpass',3500,5500)},
   special(){if(!X)return;const t=T();osc('sine',40,320,t,.5,.5,{a:.2});noi(t,.5,.4,'bandpass',200,5000,{q:.8,a:.3,rv:1});osc('sawtooth',mt(38),mt(38),t+.5,1.2,.16,{lp:1800,lp2:200,rv:.6})},
+  combo(n,same){if(!X)return;const t=T(),k=mt(69+Math.min(n,12)*2);osc('square',k,k,t,.12,.06,{rv:.4});if(same)osc('square',k*1.5,k*1.5,t+.07,.16,.06,{rv:.5})},
   rank(r){if(!X)return;const t=T();[0,7,12].forEach((k,i)=>osc('triangle',mt(62+r*2+k),mt(62+r*2+k),t+i*.045,.34,.10,{rv:.8}))},
   ui(){if(!X)return;osc('sine',880,1320,T(),.08,.14)},glass(){if(!X)return;osc('sine',3400,3300,T(),.5,.05,{rv:1.4});noi(T(),.05,.08,'highpass',4000,3000)},
   gauge(){if(!X)return;const t=T();osc('sine',mt(81),mt(81),t,.4,.1,{rv:1});osc('sine',mt(88),mt(88),t+.09,.6,.1,{rv:1})},

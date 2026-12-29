@@ -1,7 +1,7 @@
 // 撃つと こわれる物：車・消火栓・自動はんばいき・ドラム缶・売店・木箱
 import * as T from './three.js';
-import {fogify} from './stage.js?v=2026-12-29c';
-import {bodyMat} from './rig.js?v=2026-12-29c';
+import {fogify} from './stage.js?v=2026-12-29d';
+import {bodyMat} from './rig.js?v=2026-12-29d';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),rn=(a,b)=>a+Math.random()*(b-a);
 const PAINT=[0x07090c,0x8f999e,0x0b1a30,0x23282b,0x10291f];
 export function makeProps(scene,sg,car,D){
