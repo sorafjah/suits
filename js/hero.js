@@ -1,5 +1,5 @@
 // 主人公の動き。姿勢は「手足の先の位置」で書き、IKで骨にする
-import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-29b';
+import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-29c';
 const D=Math.PI/180,E=(x,y,z,o='YXZ')=>new T.Euler(x,y,z,o);
 // 姿勢：hy 腰の高さ, h 腰の回転[前後,ひねり,横], s 背中の回転, hd 頭, L/R 手の位置(むねの前が+z), gL/gR 銃の向き[上下,左右,手首のひねり], fL/fR 足首, kL/kR つま先の下がり, eL/eR ひじの向き
 const N={hx:0,hy:.965,hz:0,h:[0,0,0],s:[0,0,0],hd:[0,0,0],L:[.27,.86,.05],R:[-.27,.86,.05],gL:[-80,0,0],gR:[-80,0,0],eL:[.5,-.3,-1],eR:[-.5,-.3,-1],fL:[.11,.095,.02],fR:[-.11,.095,-.02],kL:0,kR:0,yL:12,yR:-12};
@@ -151,11 +151,19 @@ export function makeHero(rig,guns){
       if(P_['f'+k][1]>.8&&!flipA){fq=q1.copy(leg[k].q2)} // けり：足首は すねに あわせる
       leg[k].setEnd(fq.clone().multiply(qT.setFromAxisAngle(pv.set(0,1,0),-sd*toeYaw)));J['toe'+k].quaternion.setFromEuler(E(-toe,0,0))}
     root.updateMatrixWorld(true);
+    clip(dt);
     // ゆれもの
-    wind.set(-p.vx*1.5+Math.sin(performance.now()*.0013)*.6,(p.air?-p.vy*1.6:0),-p.vz*1.5);const hd=Math.min(dt,.033);
+    wind.set(-p.vx*1.5+Math.sin(performance.now()*.0013)*.6,(p.air?-p.vy*1.6:0)+(H.windZ?1.2:0),-p.vz*1.5+(H.windZ||0)*(1+.35*Math.sin(performance.now()*.011)));const hd=Math.min(dt,.033);
     lifts();for(let i=0;i<6;i++)flaps[i].update(hd,wind,null,NB[i],liftOf(i));
     for(const k of['L','R'])H.muzzle[k].set(0,.034,.205).applyMatrix4(guns[k].matrixWorld)}
-  H.reset=()=>{flaps.forEach(f=>f.init=false);gait.reset()};
+  // モデル置き場の動き（tools/motion.py でうつしたもの）を 上に重ねる
+  let MO=null,mc=null,mt_=0,mw=0,mo_=null;H.motions=m=>MO=m;const qa=Q(),qb=Q();
+  H.play=(n,t)=>{if(n&&n!==mo_&&(!mc||mc.nn!==n||mw<.05)){mc={nn:n,...MO[n]};mt_=0}mo_=n;if(n&&t!==undefined)mt_=t};
+  H.playing=()=>mo_;
+  const clip=dt=>{mw+=((mo_?1:0)-mw)*(1-Math.exp(-(mo_?7:10)*dt));if(!mc||mw<.004){if(!mo_)mc=null;return}mt_+=dt;const c=mc,NF=c.q.length/c.b.length/4;let f=mt_*20;f=c.nn==='Down'||c.nn==='Reload'?Math.min(f,NF-1.001):f%(NF-1);const i=f|0,u=f-i,B=c.b.length;
+    c.b.forEach((b,k)=>{const o=(i*B+k)*4,p=o+B*4,q=c.q;qa.set(q[o],q[o+1],q[o+2],q[o+3]).normalize();qb.set(q[p],q[p+1],q[p+2],q[p+3]).normalize();J[b].quaternion.slerp(qa.slerp(qb,u),mw)});
+    const h=c.h,o=i*3;J.hips.position.lerp(v1.set(lerp(h[o],h[o+3],u),lerp(h[o+1],h[o+4],u),lerp(h[o+2],h[o+5],u)),mw);root.updateMatrixWorld(true)};
+  H.reset=()=>{mo_=null;mc=null;mw=0;flaps.forEach(f=>f.init=false);gait.reset()};
   H.P=P;H.apply=apply;H.cur=cur;return H}
 // 銃：細長い自動拳銃（オリジナル）
 export function makeGun(mat){

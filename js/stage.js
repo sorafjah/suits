@@ -46,13 +46,13 @@ export function buildStage(scene,Q){
   const S={};const sg=S.signs=signs(),[fa,fe]=facade(),[sa,se_]=shops();
   const wall=fogify(new T.MeshStandardMaterial({map:fa,emissiveMap:fe,emissive:0xffffff,emissiveIntensity:1.5,roughness:.55,metalness:.0,vertexColors:true})),low=fogify(new T.MeshStandardMaterial({map:sa,emissiveMap:se_,emissive:0xffffff,emissiveIntensity:1.7,roughness:.42,vertexColors:true})),dark=fogify(new T.MeshStandardMaterial({color:0x1a2226,roughness:.45,metalness:.3,vertexColors:true}));
   const neon=new T.MeshBasicMaterial({map:sg.t,color:new T.Color(3.0,3.0,3.0)});fogify(neon);
-  const B=[],LO=[],DK=[],NE=[];const street=S.street=new T.Group(),station=S.station=new T.Group(),far=new T.Group();scene.add(street,station,far);station.visible=false;
+  const HANG=S.hang=[],B=[],LO=[],DK=[],NE=[];const street=S.street=new T.Group(),station=S.station=new T.Group(),far=new T.Group();scene.add(street,station,far);station.visible=false;
   for(const s of[-1,1]){let z=16;while(z>-29){const w=6+rnd()*5,h=11+rnd()*13,dep=rnd()*.9,x=s*(5.35+dep*.6+4),fl=3.4;
       const g=new T.BoxGeometry(8,h,w);const u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<u.count;i++){const len=Math.abs(n.getX(i))>.5?w:8;u.setXY(i,u.getX(i)*Math.round(len/2.6)/4+Math.floor(z)*.25,u.getY(i)*Math.round(h/2.8)/4+.25)}g.translate(x,h/2+fl,z-w/2);const k=.75+rnd()*.4;B.push([g,null,[k,k,k]]);
       const lg=new T.PlaneGeometry(w,fl),o8=Math.floor(rnd()*8);const lu=lg.attributes.uv;for(let i=0;i<4;i++)lu.setX(i,lu.getX(i)*Math.round(w/2.6)/8+o8/8);lg.rotateY(-s*Math.PI/2);lg.translate(x-s*4.0,fl/2,z-w/2);LO.push([lg]);
       DK.push([box(1.0,.12,w-.3,x-s*4.35,fl-.1,z-w/2)]);DK.push([box(.35,.35,w,x-s*4.05,fl+h,z-w/2)]);
-      if(rnd()<.92){const i=Math.floor(rnd()*8),H=3.4+rnd()*1.2,y=4.2+H/2+rnd()*1.6,X=x-s*4.7;NE.push([plane(.95,H,X,y,z-w*.3+.07,0),sg.R[i]],[plane(.95,H,X,y,z-w*.3-.07,Math.PI),sg.R[i]]);DK.push([box(1.05,H+.12,.1,X,y,z-w*.3)],[box(.5,.07,.07,X+s*.6,y+H*.3,z-w*.3)])}
-      if(rnd()<.6){const i=8+(S.k=(S.k||0)+1)%4;NE.push([plane(3.2,.8,x-s*4.06,fl-.62,z-w*.6,-s*Math.PI/2),sg.R[i]])}
+      if(rnd()<.92){const i=Math.floor(rnd()*8),H=3.4+rnd()*1.2,y=4.2+H/2+rnd()*1.6,X=x-s*4.7;HANG.push({st:0,x:X,y,z:z-w*.3,w:1.05,h:H+.12,g:[[plane(.95,H,0,0,.07,0),sg.R[i]]],d:[[box(1.05,H+.12,.1,0,0,0)],[box(.5,.07,.07,s*.6,H*.3,0)]]})}
+      if(rnd()<.6){const i=8+(S.k=(S.k||0)+1)%4;HANG.push({st:0,x:x-s*4.12,y:fl-.62,z:z-w*.6,w:3.3,h:.9,g:[[plane(3.2,.8,-s*.05,0,0,-s*Math.PI/2),sg.R[i]]],d:[[box(.06,.9,3.3,0,0,0)]]})}
       if(rnd()<.55){const zz=z-w*.75;NE.push([plane(1.0,1.75,x-s*4.68,.98,zz,-s*Math.PI/2),sg.R[13]]);DK.push([box(.62,1.9,1.1,x-s*4.36,.95,zz)])}
       for(let i=0;i<3;i++)if(rnd()<.7)DK.push([box(.5,.55,.8,x-s*4.25,5+rnd()*8,z-rnd()*w)]);
       if(rnd()<.7)DK.push([box(.09,h,.09,x-s*4.1,fl+h/2,z-.4)]);z-=w}
@@ -80,12 +80,34 @@ export function buildStage(scene,Q){
   // 光
   // 地下鉄の ホーム
   {const D=[],N=[],TL=[],GL=[],tile=[2.6,2.7,2.7];const white=fogify(new T.MeshBasicMaterial({color:new T.Color(2.6,2.75,2.7)})),winM=(()=>{const[c,x]=cv(128,96);const g=x.createLinearGradient(0,0,0,96);g.addColorStop(0,'#fff6dd');g.addColorStop(.55,'#c9b288');g.addColorStop(1,'#5b4a32');x.fillStyle=g;x.fillRect(0,0,128,96);x.fillStyle='#3d6a5c';x.fillRect(0,70,128,26);x.fillStyle='#2b4c42';for(let i=0;i<5;i++)x.fillRect(i*26,66,2,30);x.strokeStyle='#5a5348';x.lineWidth=2;x.strokeRect(1,1,126,94);x.fillStyle='#70665a';x.fillRect(0,14,128,3);for(let i=0;i<6;i++){x.fillRect(10+i*21,16,1.5,12);x.beginPath();x.arc(11+i*21,32,4.5,0,7);x.stroke()}x.fillRect(62,0,3,96);return fogify(new T.MeshBasicMaterial({map:tex(c),color:new T.Color(1.15,1.12,1.0)}))})();
-    D.push([box(17,.4,66,0,4.75,-14),null,[.55,.6,.62]]);for(let z=16;z>-46;z-=5){D.push([box(17,.3,.35,0,4.45,z),null,[.9,.95,1]]);for(const s of[-1,1]){D.push([box(.42,4.6,.42,s*4.12,2.3,z-2.5),null,tile],[box(.48,.9,.48,s*4.12,.45,z-2.5),null,[.5,.55,.6]]);TL.push([box(.16,.07,3.4,s*1.75,4.36,z-2.5)]);NE.length;N.push([plane(.36,.9,s*4.12,2.35,z-2.28),sg.R[15]])}}
+    D.push([box(17,.4,66,0,4.75,-14),null,[.55,.6,.62]]);for(let z=16;z>-46;z-=5){D.push([box(17,.3,.35,0,4.45,z),null,[.9,.95,1]]);for(const s of[-1,1]){D.push([box(.42,4.6,.42,s*4.12,2.3,z-2.5),null,tile],[box(.48,.9,.48,s*4.12,.45,z-2.5),null,[.5,.55,.6]]);TL.push([box(.16,.07,3.4,s*1.75,4.36,z-2.5)]);NE.length;HANG.push({st:1,x:s*4.12,y:2.35,z:z-2.26,w:.4,h:.95,g:[[plane(.36,.9,0,0,.04),sg.R[15]]],d:[[box(.42,.96,.05,0,0,0)]]})}}
     for(const s of[-1,1]){D.push([box(.3,1.15,66,s*4.52,-.6,-14),null,[.8,.8,.8]],[box(3.6,.1,66,s*6.2,-1.15,-14),null,[.35,.35,.35]],[box(.2,6,66,s*8.1,1.8,-14),null,[1.6,1.7,1.7]]);for(const q of[-.72,.72])D.push([box(.09,.12,66,s*6.2+q,-1.03,-14),null,[3,3,3]])}
-    for(let z=8;z>-40;z-=11)N.push([plane(3.0,1.1,7.98,1.9,z,-Math.PI/2),sg.R[[8,10,11,9][((8-z)/11|0)%4]]]);N.push([plane(2.6,.95,0,3.75,-12.4),sg.R[14]]);D.push([box(2.7,1.05,.1,0,3.75,-12.47)]);
+    for(let z=8;z>-40;z-=11)N.push([plane(3.0,1.1,7.98,1.9,z,-Math.PI/2),sg.R[[8,10,11,9][((8-z)/11|0)%4]]]);for(const z of[-3.2,-12.4])HANG.push({st:1,x:0,y:3.72,z,w:2.7,h:1.05,g:[[plane(2.6,.95,0,0,.06),sg.R[14]]],d:[[box(2.7,1.05,.1,0,0,0)]]});
     const train=()=>{const g=new T.Group(),B=[],W=[];for(let k=0;k<3;k++){const z=-k*17;B.push([box(2.7,2.9,16.5,0,1.35,z),null,[3.4,3.6,3.7]],[box(2.74,.34,16.5,0,.75,z),null,[6,3.6,.8]],[box(2.4,.4,16,0,3.0,z),null,[1.5,1.6,1.7]]);for(let i=0;i<8;i++)for(const s of[-1,1])W.push([box(.04,.95,i%2?1.45:1.0,s*1.365,1.75,z-7.2+i*2.05)])}const fr=[];for(const s of[-1,1])fr.push([box(.34,.22,.05,s*.85,.65,8.28)]);add(B,dark,g);add(W,winM,g);add([[box(2.0,1.0,.05,0,1.85,8.27)],...fr],winM,g);for(const c of g.children)c.matrixAutoUpdate=true;station.add(g);return g};
     const t0=train();t0.position.set(-6.2,-.75,2);const t1=S.train=train();t1.position.set(6.2,-.75,90);
     add(D,dark,station);add(TL,white,station);add(N,neon,station)}
+  // 走る貨物電車の上（トンネル → 夜の街）
+  const ride=S.ride=new T.Group(),tun=S.tun=new T.Group(),out=S.out=new T.Group();ride.visible=tun.visible=out.visible=false;scene.add(ride,tun,out);
+  {const D=[],L=[],W=[],lite=fogify(new T.MeshBasicMaterial({color:new T.Color(3.2,2.5,1.5)}));
+    for(const s of[-1,1]){D.push([box(.14,.42,34,s*3.95,.21,-6),null,[2.0,2.1,2.2]],[box(.2,.07,34,s*3.95,.45,-6),null,[4.6,3.3,.7]],[box(.3,1.2,34,s*3.7,-.75,-6),null,[.8,.8,.8]]);for(let z=9;z>-22;z-=3.4)D.push([box(.24,.62,.2,s*4.0,.26,z),null,[1.4,1.5,1.6]])}
+    // 前の機関車と 後ろのコンテナ
+    D.push([box(5.6,3.3,8,0,1.3,-20),null,[1.7,1.9,2.1]],[box(5.7,.5,8.1,0,1.0,-20),null,[6,3.8,.8]],[box(4.6,.5,7.4,0,3.1,-20),null,[1.2,1.3,1.4]]);for(const s of[-1,1]){L.push([box(.5,.3,.06,s*2.0,2.55,-15.96)],[box(1.5,.9,.06,s*1.0,1.95,-15.97)])}D.push([box(6.6,.9,.3,0,.45,-15.6),null,[4.6,3.3,.7]]);
+    add(D,dark,ride);add(L,lite,ride);
+    // トンネル：10m ごとに くりかえす
+    const E=[],G2=[];for(let k=0;k<8;k++){const z=22-k*10;E.push([box(.5,8,.7,-7.3,2.4,z),null,[1.6,1.7,1.8]],[box(.5,8,.7,7.3,2.4,z),null,[1.6,1.7,1.8]],[box(15,.6,.7,0,6.6,z),null,[1.6,1.7,1.8]]);for(const s of[-1,1]){G2.push([box(.12,.22,1.5,s*6.95,3.5,z-5)]);G2.push([box(.9,.10,.22,s*2.6,6.2,z-5)]);E.push([box(.16,.16,10,s*7.2,1.6,z-5),null,[2.4,2.4,2.4]],[box(.12,.12,10,s*7.2,1.2,z-5),null,[3.6,2.2,.6]])}}
+    for(const s of[-1,1])E.push([box(.4,9,80,s*7.7,2.4,-13),null,[.9,.95,1]]);E.push([box(16,.4,80,0,7.0,-13),null,[.7,.75,.8]]);for(let k=0;k<54;k++)E.push([box(16,.14,.42,0,-1.5,22-k*1.4815),null,[1.1,1.0,.9]]);
+    add(E,dark,tun);add(G2,lite,tun);
+    // 外：高架の上、両がわを 夜のビルが ながれる（40m ごとに くりかえす）
+    const Bq=[],P2=[];for(let c=0;c<3;c++){let rs=5;const rr=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};for(const s of[-1,1]){let z=0;while(z<39){const w=Math.min(40-z,5+rr()*6),h=8+rr()*19,x=s*(14+rr()*9),g=new T.BoxGeometry(9,h,w-.8),u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<u.count;i++){const l=Math.abs(n.getX(i))>.5?w:9;u.setXY(i,u.getX(i)*Math.round(l/2.6)/4+Math.floor(rr()*4)*0+.25*((z|0)%4),u.getY(i)*Math.round(h/2.8)/4)}g.translate(x,h/2-7,28-c*40-z-w/2);const k=.8+rr()*.5;Bq.push([g,null,[k,k,k]]);if(rr()<.55){const i=8+(rr()*4|0);P2.push([plane(4.4,1.15,x-s*4.6,2.0+rr()*5,28-c*40-z-w/2,-s*Math.PI/2),sg.R[i]])}z+=w}
+      const E2=[];for(let k=0;k<4;k++){E2.push([box(.14,6.4,.14,s*5.4,1.7,24-c*40-k*10),null,[1.5,1.6,1.7]])}Bq.push(...E2.map(([g,,c])=>[g,null,c]))}
+      }const rail=[];for(let c=0;c<12;c++)rail.push([box(10.9,.12,.12,0,4.85,24-c*10),null,[1.4,1.5,1.6]]);for(const s of[-1,1])rail.push([box(.5,1.3,120,s*5.9,-1.3,-30),null,[1.0,1.1,1.2]]);for(let k=0;k<81;k++)rail.push([box(11.4,.14,.42,0,-1.6,26-k*1.4815),null,[1.1,1.0,.9]]);
+    add(Bq,wall,out);add(rail,dark,out);add(P2,neon,out)}
+  // 看板を ひとつずつ 置く
+  for(const h of HANG){const g=new T.Group();add(h.d,dark,g);add(h.g,neon,g);for(const c of g.children)c.matrixAutoUpdate=true;g.position.set(h.x,h.y,h.z);(h.st?station:street).add(g);h.o=g;h.ok=true;delete h.g;delete h.d}
+  S.repair=()=>{for(const h of HANG){h.ok=true;h.t=0;h.o.visible=true;h.o.position.set(h.x,h.y,h.z);h.o.rotation.set(0,0,0)}};
+  // 爆風で 看板が おちる
+  S.shake=(x,z,r,cb)=>{let n=0;for(const h of HANG)if(h.ok&&h.st===S.st&&Math.hypot(h.x-x,h.z-z)<r+(h.y>4?-.6:.8)){h.ok=false;h.t=-Math.random()*.25;h.vy=0;h.rv=(Math.random()-.5)*5;h.cb=cb;n++}return n};
+  S.fallT=(dt,floor=.1)=>{for(const h of HANG)if(!h.ok&&h.o.visible){h.t+=dt;if(h.t<0){h.o.rotation.z=Math.sin(h.t*60)*.05;continue}h.vy-=11*dt;h.o.position.y+=h.vy*dt;h.o.position.x-=Math.sign(h.x)*dt*1.1;h.o.rotation.z+=h.rv*dt*.35;h.o.rotation.x+=h.rv*dt*.3;if(h.o.position.y<h.h*.35){h.o.visible=false;h.cb&&h.cb(h,h.o.position)}}};
   const hemi=new T.HemisphereLight(0x9fd0de,0x16242a,.85);scene.add(hemi);
   const rim=new T.DirectionalLight(0xbdf0ff,5.2);rim.position.set(-3,6,-9);scene.add(rim,rim.target);const key=new T.DirectionalLight(0xd9ecf2,1.35);key.position.set(5,5,7);scene.add(key,key.target);
   S.flash=new T.PointLight(0xffe2b8,0,9,1.6);scene.add(S.flash);S.red=new T.PointLight(0xff2a12,0,9,1.7);scene.add(S.red);
@@ -102,9 +124,9 @@ export function buildStage(scene,Q){
     vertexShader:FOG_V+'uniform mat4 uM;varying vec4 vR;void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vR=uM*w;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:FOG_F+`uniform sampler2D tN,tR;varying vec4 vR;uniform float uT,uRef,uMd;uniform vec3 uFl,uFlC,uRd,uRdC,uSh[8];
     vec2 rip(vec2 p,float s){vec2 g=floor(p*s),f=fract(p*s)-.5;float h=fract(sin(dot(g,vec2(127.1,311.7)))*43758.5),h2=fract(h*57.3);float t=fract(uT*1.1+h);vec2 o=f-(vec2(h2,fract(h*91.7))-.5)*.5;float d=length(o),r=t*.42;float w=sin((d-r)*52.)*smoothstep(.07,.0,abs(d-r))*(1.-t)*smoothstep(.0,.06,t);return o/(d+.001)*w;}
-    void main(){vec2 p=vWp.xz;vec3 n0=texture2D(tN,p*.055).rgb,n1=texture2D(tN,p*.31+.3).rgb,n2=texture2D(tN,p*1.7).rgb;if(uMd>.5&&abs(p.x)>4.4)discard;float road=1.-smoothstep(4.45,4.55,abs(p.x));
+    void main(){vec2 p=vWp.xz;vec3 n0=texture2D(tN,p*.055).rgb,n1=texture2D(tN,p*.31+.3).rgb,n2=texture2D(tN,p*1.7).rgb;if(uMd>.5&&(abs(p.x)>4.4||uMd>1.5&&(abs(p.x)>4.02||p.y<-16.||p.y>11.)))discard;float road=1.-smoothstep(4.45,4.55,abs(p.x));
       float pud=smoothstep(.44,.60,n0.r+n1.r*.18-.04);float wet=mix(.42,1.,pud);
-      vec2 rr=(rip(p,1.7)+rip(p+3.7,2.6)*.7)*exp(-length(vWp-cameraPosition)*.06)*(1.-uMd);
+      vec2 rr=(rip(p,1.7)+rip(p+3.7,2.6)*.7)*exp(-length(vWp-cameraPosition)*.06)*max(0.,1.-uMd);
       vec2 nn=(n2.gb-.5)*(1.-pud)*.075+(n1.rg-.5)*.012+rr*.022;
       vec3 V_=normalize(cameraPosition-vWp);float fr=.09+.91*pow(1.-V_.y,3.2);
       vec2 uv=vR.xy/vR.w;vec3 R=vec3(0.);float sp=mix(.055,.010,pud);
@@ -112,7 +134,8 @@ export function buildStage(scene,Q){
       vec3 base=vec3(.020,.028,.032)*(.55+n2.g*.9)*mix(1.,.45,pud);
       float ln=0.;ln=max(ln,smoothstep(.09,.07,abs(abs(p.x)-4.1)));float cz=smoothstep(.02,.0,abs(p.y-1.2)-1.7)*step(.5,fract(p.x/1.35+.25))*step(abs(p.x),3.75);ln=max(ln,cz);ln*=smoothstep(.22,.55,n1.r*.6+n2.g*.5)*road;
       base+=vec3(.16,.19,.20)*ln*.55;
-      if(uMd>.5){vec2 t=abs(fract(p/.62)-.5);float g=smoothstep(.488,.497,max(t.x,t.y));base=vec3(.085,.092,.095)*(.8+.3*n2.g)*(1.-g*.6);float y=smoothstep(.17,.15,abs(abs(p.x)-3.72));vec2 b=fract(p/.085)-.5;base=mix(base,vec3(.50,.31,.03)*(.55+.6*smoothstep(.3,.2,length(b))),y);wet=.62;}
+      if(uMd>1.5){vec2 q=vec2(p.x+p.y,p.x-p.y)*2.6;vec2 c=fract(q)-.5;float ch=mod(floor(q.x)+floor(q.y),2.);float a=ch>.5?length(c*vec2(1.,3.2)):length(c*vec2(3.2,1.));float dm=smoothstep(.42,.30,a);vec2 s=abs(fract(p/vec2(2.01,3.4))-.5);float se=smoothstep(.485,.497,max(s.x,s.y));base=vec3(.050,.058,.064)*(.6+.8*n2.g)*(1.+dm*1.3)*(1.-se*.7);float hz=smoothstep(3.42,3.46,abs(p.x))*step(abs(p.x),3.9);base=mix(base,mix(vec3(.02),vec3(.42,.27,.03),step(.5,fract((p.y+p.x)*1.1))),hz*.9);nn+=(c)*dm*.02;wet=.55;}
+      else if(uMd>.5){vec2 t=abs(fract(p/.62)-.5);float g=smoothstep(.488,.497,max(t.x,t.y));base=vec3(.085,.092,.095)*(.8+.3*n2.g)*(1.-g*.6);float y=smoothstep(.17,.15,abs(abs(p.x)-3.72));vec2 b=fract(p/.085)-.5;base=mix(base,vec3(.50,.31,.03)*(.55+.6*smoothstep(.3,.2,length(b))),y);wet=.62;}
       float sh=1.;for(int i=0;i<8;i++){vec2 d=p-uSh[i].xz;sh*=1.-.72*exp(-dot(d,d)*mix(4.2,1.6,clamp(uSh[i].y,0.,1.)))*step(uSh[i].y,9.);}
       vec3 col=base*sh*(1.4+2.2*exp(-abs(p.x)*.22));
       col+=uFlC*(base*22.+.03)/(1.+dot(uFl-vWp,uFl-vWp)*1.1);col+=uRdC*(base*22.+.03)/(1.+dot(uRd-vWp,uRd-vWp)*1.2);
@@ -129,10 +152,13 @@ export function buildStage(scene,Q){
   // 湯気
   const st=[];for(let i=0;i<7;i++){const m=new T.Sprite(new T.SpriteMaterial({map:S.glow,color:0x2f4c55,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending}));m.userData={x:[-4.4,4.5,-4.5,4.4,-2,3,0][i],z:[-4,-9,-16,-1,-24,-20,-27][i],o:rnd()*9};scene.add(m);st.push(m)}
   S.hide=[S.rain,...st];let tt=0;
-  // 場所の切りかえ：0,1=路地 2=ホーム
-  S.area=0;S.tr=9;S.setArea=n=>{const u=n===2;S.area=n;street.visible=!u;station.visible=u;scr.visible=!u;S.rain.visible=!u;for(const m of st)m.visible=!u;G.material.uniforms.uMd.value=u?1:0;fogU.uFogC.value.set(u?0x2a3638:PAL.fog);sun.material.color.setRGB(...(u?[.75,.80,.72]:[.62,.98,1.1]));hemi.intensity=u?1.5:.85;hemi.color.set(u?0xdce8e4:0x9fd0de);rim.color.set(u?0xe6f4f2:0xbdf0ff);rim.intensity=u?4.2:5.2;S.tr=4;S.train.position.z=90};
+  // 場所の切りかえ：st 0=路地 1=ホーム 2=電車の上（out=トンネルを出たあと）
+  S.st=0;S.tr=9;S.wind=0;let sp=0,off=0,shift=1;
+  S.setStage=(n,o=false)=>{S.st=n;S.isOut=o;street.visible=n===0;station.visible=n===1;ride.visible=n===2;tun.visible=n===2&&!o;out.visible=n===2&&o;scr.visible=n===0;const rainy=n===0||o;S.rain.visible=rainy;for(const m of st)m.visible=n===0;S.wind=n===2?7:0;sp=n===2?26:0;G.material.uniforms.uMd.value=n;
+    fogU.uFogC.value.set([PAL.fog,0x2a3638,0x1a2224][n]);if(o)fogU.uFogC.value.set(0x1b2e3a);sun.material.color.setRGB(...(n===1?[.75,.80,.72]:n===2&&!o?[.95,.80,.55]:[.62,.98,1.1]));sun.scale.setScalar(n===2&&!o?.55:1);hemi.intensity=[.85,1.5,1.25][n];hemi.color.set([0x9fd0de,0xdce8e4,0xc9d3d6][n]);rim.color.set([0xbdf0ff,0xe6f4f2,o?0xbdf0ff:0xffdcae][n]);rim.intensity=[5.2,4.2,4.6][n];S.tr=4;S.train.position.z=90};
   S.update=(dt,wdt,world,cam,time)=>{far.position.z=Math.min(0,cam.position.z-10.6);fogU.uSun.value.z=far.position.z-44;
-    if(S.area===2){S.tr-=wdt;const p=S.train.position;if(S.tr<=0){S.tr=15;p.z=-95;S.onTrain&&S.onTrain()}if(p.z<89)p.z+=wdt*34}G.material.uniforms.uT.value+=wdt;const u=S.rain.material.uniforms;u.uP.value=(u.uP.value+wdt*10.5)%8000;u.uL.value+=((world<.4?Math.max(0,(world-.05)*1.5):1)-u.uL.value)*(1-Math.exp(-9*dt));u.uC.value.set(cam.position.x,0,cam.position.z);tt+=wdt;
+    if(sp){off+=wdt*sp;tun.position.z=off%10;out.position.z=off%40}
+    if(S.st===1){S.tr-=wdt;const p=S.train.position;if(S.tr<=0){S.tr=15;p.z=-95;S.onTrain&&S.onTrain()}if(p.z<89)p.z+=wdt*34}G.material.uniforms.uT.value+=wdt;const u=S.rain.material.uniforms;u.uP.value=(u.uP.value+wdt*10.5)%8000;u.uL.value+=((world<.4?Math.max(0,(world-.05)*1.5):1)-u.uL.value)*(1-Math.exp(-9*dt));u.uC.value.set(cam.position.x,0,cam.position.z);tt+=wdt;
     for(const m of st){const q=(tt*.13+m.userData.o)%1;m.position.set(m.userData.x+q*.6,.3+q*3.4,m.userData.z);m.scale.setScalar(1.6+q*3.6);m.material.opacity=.42*Math.sin(q*Math.PI)}
     neon.color.setScalar(3+(Math.sin(time*31)*Math.sin(time*7.3)>.86?-1.1:0))};
   return S}

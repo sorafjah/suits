@@ -1,5 +1,5 @@
 // モンスターの動き（sim の内部データ st / t で動かす）
-import {T,V,Q,Limb,Gait,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-29b';
+import {T,V,Q,Limb,Gait,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-29c';
 const D=Math.PI/180,E=(x,y,z,o='YXZ')=>new T.Euler(x,y,z,o);
 const M={hy:0,hz:0,bp:0,by:0,br:0,cy:0,cp:0,hp:0,hyw:0,hr:0,L:[.50,.92,.34],R:[-.50,.92,.34],cl:0};
 const P={
@@ -34,10 +34,11 @@ export function makeAlien(rig){
     if(!e)return;const u=rig.mat.userData.u,s=e.st,t=e.t,c=e.c,sc=e.sc;const wk=c.guard?P.gd:P.walk;let a=wk,b=null,k=0,rate=14;
     const sp=Math.hypot(e.vxs||0,e.vzs||0)/sc;
     if(s==='spawn'){a=P.lr;b=P.sw;k=ss(t,.2,.55);if(t>.55){a=P.sw;b=wk;k=ss(t,.55,.75)}rate=30}
-    else if(s==='wind'){const w=c[e.atk].wind;a={claw:P.cw,leap:P.lw,slam:P.sw,shot:P.aw}[e.atk];rate=t<.12?26:12}
+    else if(s==='wind'){const w=c[e.atk].wind;a={claw:P.cw,leap:P.lw,slam:P.sw,shot:P.aw,fan:P.sw,rush:P.lw}[e.atk];rate=t<.12?26:12}
+    else if(s==='dash'&&e.atk==='rush'){a=P.lr;rate=30}
     else if(s==='dash'){a=P.cw;b=P.cs;k=ss(t/c.claw.dash,.35,.95);rate=70}
     else if(s==='leap'){const q=t/c.leap.fly;a=P.lf;b=P.lr;k=ss(q,.72,1);rate=24}
-    else if(s==='rec'){a={claw:P.cr,leap:P.lr,slam:P.sl,shot:P.as}[e.atk];b=wk;if(c.guard&&t>.25)a=P.op;k=ss(t/c[e.atk].rec,.55,1);rate=t<.1?40:12}
+    else if(s==='rec'){a={claw:P.cr,leap:P.lr,slam:P.sl,shot:P.as,fan:P.sl,rush:P.lr}[e.atk];b=wk;if(c.guard&&t>.25)a=P.op;k=ss(t/c[e.atk].rec,.55,1);rate=t<.1?40:12}
     else if(s==='flinch'){a=P.fl;rate=40}else if(s==='stun'){a=c.guard?P.op:P.st;rate=16}
     else if(s==='fly'||s==='die'){a=P.fy;rate=26}
     mix(tgt,a,b||a,k);

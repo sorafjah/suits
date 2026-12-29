@@ -8,7 +8,7 @@ export function unlock(){if(!X){const C=window.AudioContext||window.webkitAudioC
     const ir=X.createBuffer(2,X.sampleRate*1.3,X.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.4)}
     rev=X.createConvolver();rev.buffer=ir;const rg=X.createGain();rg.gain.value=.34;rev.connect(rg);rg.connect(c);rain();tm=setInterval(sched,60)}
   if(X.state!=='running')X.resume()}
-let rev,rainG,under=false;
+let rev,rainG,rideG,under=0;
 export const setOn=v=>{on=v;if(out)out.gain.setTargetAtTime(v?.85:0,X.currentTime,.02)},isOn=()=>on,suspend=h=>{if(X)h?X.suspend():X.resume()};
 function rain(){const s=X.createBufferSource();s.buffer=nb;s.loop=true;const f=X.createBiquadFilter();f.type='highpass';f.frequency.value=2600;const g=rainG=X.createGain();g.gain.value=.028;s.connect(f);f.connect(g);g.connect(sfx);s.start();const s2=X.createBufferSource();s2.buffer=nb;s2.loop=true;s2.playbackRate.value=.3;const f2=X.createBiquadFilter();f2.type='bandpass';f2.frequency.value=420;const g2=X.createGain();g2.gain.value=.035;s2.connect(f2);f2.connect(g2);g2.connect(sfx);s2.start()}
 const env=(g,t,a,v,d,s=0)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(Math.max(.0001,s),t+a+d)};
@@ -37,7 +37,9 @@ export const se={
   water(){if(!X)return;const t=T();noi(t,4.2,.22,'bandpass',1800,900,{q:.5,a:.05});osc('sine',300,90,t,.25,.5);noi(t,.15,.5,'highpass',2500,1500)},
   eshot(){if(!X)return;const t=T();osc('sawtooth',900,160,t,.26,.17,{lp:2600,lp2:500,rv:.6});osc('sine',1400,300,t,.2,.16)},
   train(){if(!X)return;const t=T();noi(t,3.2,.30,'lowpass',900,300,{a:1.2});for(let i=0;i<9;i++)osc('sine',90,50,t+.5+i*.24+(i%2?.07:0),.09,.28)},
-  amb(st){under=st;if(rainG)rainG.gain.setTargetAtTime(st?.004:.028,T(),.2)},
+  amb(st){under=st;if(!X)return;rainG.gain.setTargetAtTime(st?.004:.028,X.currentTime,.2);if(!rideG){const s=X.createBufferSource(),f=X.createBiquadFilter();s.buffer=nb;s.loop=true;s.playbackRate.value=.35;f.type='lowpass';f.frequency.value=520;rideG=X.createGain();rideG.gain.value=0;s.connect(f);f.connect(rideG);rideG.connect(sfx);s.start()}rideG.gain.setTargetAtTime(st===2?.17:0,X.currentTime,.3)},
+  junk(k){if(!X)return;const t=T();if(k===1){osc('triangle',R(900,1500),R(500,700),t,.09,.09);noi(t,.05,.08,'bandpass',3200,2000,{q:3})}else{noi(t,.09,.26,'bandpass',R(500,900),260,{q:1.3});osc('triangle',R(170,240),90,t,.08,.18)}},
+  glass2(){if(!X)return;const t=T();noi(t+.03,.5,.30,'highpass',4200,7000,{rv:.6});for(let i=0;i<9;i++)osc('sine',R(2600,6200),R(2400,5000),t+.04+Math.random()*.4,.13,.035,{rv:.6})},
   jump(){if(!X)return;noi(T(),.16,.2,'bandpass',500,1500,{q:1,a:.03})},land(){if(!X)return;noi(T(),.12,.28,'lowpass',1500,200);noi(T()+.01,.22,.10,'highpass',2500,4500)},
   foot(r){if(!X)return;const t=T();noi(t,.045,.07+.06*r,'bandpass',R(700,1000),380,{q:1.2});noi(t+.01,.10,.035+.03*r,'highpass',3500,5500)},
   special(){if(!X)return;const t=T();osc('sine',40,320,t,.5,.5,{a:.2});noi(t,.5,.4,'bandpass',200,5000,{q:.8,a:.3,rv:1});osc('sawtooth',mt(38),mt(38),t+.5,1.2,.16,{lp:1800,lp2:200,rv:.6})},
