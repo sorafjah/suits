@@ -1,4 +1,4 @@
-export const VERSION='2026-12-25b';
+export const VERSION='2026-12-29a';
 // 調整値はここ
 export const CFG={
   arena:{x:5.4,z0:-13,z1:7},

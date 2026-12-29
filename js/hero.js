@@ -1,5 +1,5 @@
 // 主人公の動き。姿勢は「手足の先の位置」で書き、IKで骨にする
-import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-25b';
+import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-29a';
 const D=Math.PI/180,E=(x,y,z,o='YXZ')=>new T.Euler(x,y,z,o);
 // 姿勢：hy 腰の高さ, h 腰の回転[前後,ひねり,横], s 背中の回転, hd 頭, L/R 手の位置(むねの前が+z), gL/gR 銃の向き[上下,左右,手首のひねり], fL/fR 足首, kL/kR つま先の下がり, eL/eR ひじの向き
 const N={hx:0,hy:.965,hz:0,h:[0,0,0],s:[0,0,0],hd:[0,0,0],L:[.27,.86,.05],R:[-.27,.86,.05],gL:[-80,0,0],gR:[-80,0,0],eL:[.5,-.3,-1],eR:[-.5,-.3,-1],fL:[.11,.095,.02],fR:[-.11,.095,-.02],kL:0,kR:0,yL:12,yR:-12};
@@ -50,14 +50,16 @@ const seq=(o,t,K)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const[a,b]=[K[i]
 export function makeHero(rig,guns){
   const J=rig.J,R=rig.rest,root=rig.root;
   const arm={L:new Limb(rig,'armL','foreL','handL',V(0,0,-1)),R:new Limb(rig,'armR','foreR','handR',V(0,0,-1))},leg={L:new Limb(rig,'thighL','shinL','footL',V(0,0,1)),R:new Limb(rig,'thighR','shinR','footR',V(0,0,1))};
-  const dirL=R.handL.clone().sub(R.armL).normalize(),dirR=R.handR.clone().sub(R.armR).normalize(),hi={L:basis(dirL,V(0,0,1),Q()).invert(),R:basis(dirR,V(0,0,1),Q()).invert()};
+  const dirL=R.fingL.clone().sub(R.handL).normalize(),dirR=R.fingR.clone().sub(R.handR).normalize(),toeYaw=Math.atan2(R.toeL.x-R.footL.x,R.toeL.z-R.footL.z),hi={L:basis(dirL,V(0,0,1),Q()).invert(),R:basis(dirR,V(0,0,1),Q()).invert()};
   // 銃を手につける（銃は +z が先、+y が上）
-  for(const k of['L','R']){const g=guns[k];J['hand'+k].add(g);const d=k==='L'?dirL:dirR;g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V().crossVectors(V(0,0,1),d),V(0,0,1),d));g.position.copy(d).multiplyScalar(.088).add(V(0,0,.0)).addScaledVector(k==='L'?V(-.766,-.643,0):V(.766,-.643,0),.026)}
+  for(const k of['L','R']){const g=guns[k];J['hand'+k].add(g);const d=k==='L'?dirL:dirR;g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V().crossVectors(V(0,0,1),d),V(0,0,1),d));g.position.copy(d).multiplyScalar(.074).add(V(0,0,.008)).addScaledVector(k==='L'?V(-.766,-.643,0):V(.766,-.643,0),.034)}
+  // にぎった指
+  for(const k of['L','R'])J['fing'+k].quaternion.setFromAxisAngle(V(0,0,1),(k==='L'?-1:1)*1.15);
+  const gy=J.glass.position.y;
   const gait=new Gait({w:.105,fz:.05,bz:-.05,l0:1.5,l1:3.15,duty:.36,vmax:5.6,h0:.07,h1:.24,narrow:.45});
-  const tie=new Chain(rig,['tie0','tie1','tie2','tie3'],V(0,1.03,.10),{damp:7,g:9,stiff:60,max:.5,max2:.88});
   const flaps=['fL','fR','sL','sR','bL','bR'].map(k=>{const b=R['v'+k],a=R['u'+k];return new Chain(rig,['u'+k,'v'+k],V(b.x*1.05,.79,b.z*1.06),{damp:5,g:8,stiff:k[0]==='f'?95:75,max:k[0]==='f'?.90:.80,max2:.93})});
   const NB=[[2],[3],[0,4],[1,5],[2,5],[3,4]].map(a=>a.map(i=>flaps[i]));
-  const cur=cp({...mk({})},N),act=mk({}),tmp=mk({}),qR=Q(),qH=Q(),qC=Q(),qA=Q(),q1=Q(),q2=Q(),v1=V(),v2=V(),v3=V(),pole=V(),pv=V(),wind=V(),lastV=V();
+  const cur=cp({...mk({})},N),act=mk({}),tmp=mk({}),qR=Q(),qH=Q(),qC=Q(),qA=Q(),qT=Q(),q1=Q(),q2=Q(),v1=V(),v2=V(),v3=V(),pole=V(),pv=V(),wind=V(),lastV=V();
   for(const k of KS)for(const o of[cur,act,tmp])if(Array.isArray(o[k]))o[k]=[...o[k]];
   const H={root,rig,gait,rec:{L:0,R:0},kick:0,aimW:0,actW:0,loW:0,lean:V(),yaw:0,landT:9,relT:9,bob:0,spin:0,muzzle:{L:V(),R:V()},foot:[],idleT:0,readyW:0,pose:null};
   // すそは 太ももに 押される分だけ 先に持ち上げる（足が めりこまない）
@@ -81,7 +83,7 @@ export function makeHero(rig,guns){
     else if(a==='hit'){cp(act,P.hit);tw=lw=1-ss(p.t,.16,.34)}
     else if(a==='down'){seq(act,p.t,[[0,P.hit],[.5,P.down],[9,P.down]]);tw=lw=1}
     else if(a==='special'){const d=2.7;seq(act,p.t,[[0,P.ready],[.34,P.x0],[.46,P.x0],[.60,P.x1],[2.0,P.x1],[2.16,P.x2],[2.55,P.x2],[2.7,P.ready]]);tw=lw=1;const u=clamp((p.t-.5)/1.55,0,1);spin=(u*u*(3-2*u))*4*360*D;if(p.t>.55&&p.t<2.05){act.gL[0]+=Math.sin(p.t*17)*14;act.L[1]+=Math.sin(p.t*17)*.12;act.gR[0]-=Math.sin(p.t*17)*14;act.R[1]-=Math.sin(p.t*17)*.12;act.hy+=Math.sin(p.t*9)*.03}}
-    else if(a==='win'){seq(act,p.t,[[0,P.w3],[.35,P.w3],[.85,P.w0],[1.05,P.w0],[1.25,P.w1],[1.4,P.w0],[1.55,P.w1],[1.75,P.w1],[2.25,P.w2],[2.5,P.w2],[2.75,P.w2],[3.4,P.w3],[60,P.w3]]);if(p.t>2.3&&p.t<2.75){const k=Math.sin((p.t-2.3)/.45*Math.PI);act.R[1]+=.012*k;act.hd[0]-=7*k}tw=lw=ss(p.t,0,.4)}
+    else if(a==='win'){seq(act,p.t,[[0,P.w3],[.35,P.w3],[.85,P.w0],[1.05,P.w0],[1.25,P.w1],[1.4,P.w0],[1.55,P.w1],[1.75,P.w1],[2.25,P.w2],[2.5,P.w2],[2.75,P.w2],[3.4,P.w3],[60,P.w3]]);if(p.t>2.3&&p.t<2.75){const k=Math.sin((p.t-2.3)/.45*Math.PI);act.R[1]+=.012*k;J.glass.position.y=gy+.007*k;act.hd[0]-=7*k}tw=lw=ss(p.t,0,.4)}
     else if(p.air){const up=ss(p.vy,-2.5,2.5);mix(act,P.j1,P.j0,up);tw=1;lw=1;
       if(p.flip&&p.aim<=0){const u=clamp((p.airT-.10)/.56,0,1);flipA=ss(u,0,1)*360*D;const k=Math.sin(Math.PI*clamp(u*1.05,0,1));mix(act,act,P.tuck,k*k*.0+ss(k,.1,.7))}
       if(aim){mix(act,act,P.js,ss(p.airT,.05,.2),LO)}}
@@ -127,7 +129,7 @@ export function makeHero(rig,guns){
     // 走りはじめ・止まるときの 体のかたむき
     if(dt>0){v1.set(p.vx,0,p.vz).sub(lastV).multiplyScalar(1/Math.max(dt,.008));lastV.set(p.vx,0,p.vz);v1.clampLength(0,34);H.lean.lerp(v1,1-Math.exp(-9*dt))}
     v2.copy(H.lean).applyQuaternion(q1.copy(qR).invert());const lp=v2.z*.55*(1-H.loW),lr=-v2.x*.5*(1-H.loW);
-    const hb=J.hips;hb.position.set(P_.hx,P_.hy+.02,P_.hz);hb.quaternion.setFromEuler(E((P_.h[0]+lp)*D,P_.h[1]*D,(P_.h[2]+lr)*D));
+    const hb=J.hips;hb.position.set(P_.hx,P_.hy-.965+R.hips.y,P_.hz);hb.quaternion.setFromEuler(E((P_.h[0]+lp)*D,P_.h[1]*D,(P_.h[2]+lr)*D));
     if(flipA){q1.setFromAxisAngle(v1.set(1,0,0),flipA);hb.quaternion.premultiply(q1)}
     J.spine.quaternion.setFromEuler(E(P_.s[0]*.45*D,P_.s[1]*.45*D,P_.s[2]*.5*D));J.chest.quaternion.setFromEuler(E(P_.s[0]*.55*D,P_.s[1]*.55*D,P_.s[2]*.5*D));
     J.neck.quaternion.setFromEuler(E(P_.hd[0]*.45*D,P_.hd[1]*.45*D,P_.hd[2]*.5*D));J.head.quaternion.setFromEuler(E(P_.hd[0]*.55*D,P_.hd[1]*.55*D,P_.hd[2]*.5*D));
@@ -147,15 +149,13 @@ export function makeHero(rig,guns){
       leg[k].solve(h,t,pole,qH);
       const pt=P_['k'+k],toe=pt>0&&P_['f'+k][1]<.42?pt*.62:0;let fq=q1.setFromEuler(E(pt,yw,0)).premultiply(qRt);
       if(P_['f'+k][1]>.8&&!flipA){fq=q1.copy(leg[k].q2)} // けり：足首は すねに あわせる
-      leg[k].setEnd(fq.clone());J['toe'+k].quaternion.setFromEuler(E(-toe,0,0))}
+      leg[k].setEnd(fq.clone().multiply(qT.setFromAxisAngle(pv.set(0,1,0),-sd*toeYaw)));J['toe'+k].quaternion.setFromEuler(E(-toe,0,0))}
     root.updateMatrixWorld(true);
     // ゆれもの
     wind.set(-p.vx*1.5+Math.sin(performance.now()*.0013)*.6,(p.air?-p.vy*1.6:0),-p.vz*1.5);const hd=Math.min(dt,.033);
-    tie.update(hd,wind,(q,dir,o0,l,i,pq,w)=>{ // むねに めりこまない
-      v1.set(0,0,1).applyQuaternion(pq);const d=dir.dot(v1),m=w.dot(v1)-.01;if(d<m){dir.addScaledVector(v1,m-d).normalize()}});
     lifts();for(let i=0;i<6;i++)flaps[i].update(hd,wind,null,NB[i],liftOf(i));
     for(const k of['L','R'])H.muzzle[k].set(0,.034,.205).applyMatrix4(guns[k].matrixWorld)}
-  H.reset=()=>{tie.init=false;flaps.forEach(f=>f.init=false);gait.reset()};
+  H.reset=()=>{flaps.forEach(f=>f.init=false);gait.reset()};
   H.P=P;H.apply=apply;H.cur=cur;return H}
 // 銃：細長い自動拳銃（オリジナル）
 export function makeGun(mat){

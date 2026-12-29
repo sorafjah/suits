@@ -6,5 +6,5 @@ https://sorafjah.github.io/suits/
 - 横向き。左スティックで移動、右のボタンは「撃つ」「ジャンプ」「よける」（逆L字）
 - PC：矢印キー＝移動、Z＝撃つ、X＝よける、スペース＝ジャンプ
 - 調整値は `js/cfg.js`。遊びの中身は `js/sim.js`（node だけで動きます）
-- モデルは `tools/man.py` と `tools/alien.py` で作っています（形を式で彫る方式）
+- 主人公は モデル置き場（sorafjah/threejs）の「黒スーツのおじさん(ゲーム用)」を `tools/ojisan.py` で つなぎなおしたもの、モンスターは `tools/alien.py`（形を式で彫る方式）で作っています
 - 更新するときは `?v=日付` を index.html と js/*.js でそろえ、cfg.js の VERSION、`#ver`、build コメントも上げます

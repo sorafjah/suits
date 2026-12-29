@@ -1,13 +1,13 @@
 import * as T from './three.js';
-import {CFG,VERSION} from './cfg.js?v=2026-12-25b';
-import {makeSim} from './sim.js?v=2026-12-25b';
-import {loadBin,bodyMat,makeRig} from './rig.js?v=2026-12-25b';
-import {makeHero,makeGun} from './hero.js?v=2026-12-25b';
-import {makeAlien} from './alien.js?v=2026-12-25b';
-import {buildStage} from './stage.js?v=2026-12-25b';
-import {makePost} from './post.js?v=2026-12-25b';
-import {makeFx} from './fx.js?v=2026-12-25b';
-import * as au from './audio.js?v=2026-12-25b';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29a';
+import {makeSim} from './sim.js?v=2026-12-29a';
+import {loadBin,loadMaps,bodyMat,makeRig} from './rig.js?v=2026-12-29a';
+import {makeHero,makeGun} from './hero.js?v=2026-12-29a';
+import {makeAlien} from './alien.js?v=2026-12-29a';
+import {buildStage} from './stage.js?v=2026-12-29a';
+import {makePost} from './post.js?v=2026-12-29a';
+import {makeFx} from './fx.js?v=2026-12-29a';
+import * as au from './audio.js?v=2026-12-29a';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a,b)=>v<a?a:v>b?b:v,qs=new URLSearchParams(location.search);
 const RED=0xff2a12,WARM=0xffd9a0,ICE=0xbdf3ff;
 // ---- 画質（重いときは 自動で下げる） ----
@@ -16,8 +16,8 @@ let tier=qs.has('q')?+qs.get('q'):0;const Q=TIER[tier];
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',alpha:false,stencil:false});R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(CFG.cam.fov,1,.1,120);
 const post=makePost(R,Q);const st=buildStage(scene,Q);st.env(R);const fx=makeFx(scene);st.hide.push(fx.mesh);
-const [hm,am]=await Promise.all([loadBin('model/man.bin?v='+VERSION),loadBin('model/alien.bin?v='+VERSION)]);
-const hMat=bodyMat({rim:.85}),gMat=bodyMat({rim:.5}),hero=makeHero(makeRig(hm,hMat),{L:makeGun(gMat),R:makeGun(gMat)});scene.add(hero.root);
+const [hm,tx,am]=await Promise.all([loadBin('model/ojisan.bin?v='+VERSION),loadMaps('model/ojisan',VERSION),loadBin('model/alien.bin?v='+VERSION)]);
+const hMat=bodyMat({rim:.45,std:{side:T.DoubleSide,...tx}}),gMat=bodyMat({rim:.5}),hero=makeHero(makeRig(hm,hMat),{L:makeGun(gMat),R:makeGun(gMat)});scene.add(hero.root);
 const pool=Array.from({length:8},()=>{const a=makeAlien(makeRig(am,bodyMat({emi:RED,rim:.55})));a.root.visible=false;scene.add(a.root);return a});
 let S=makeSim(1),lv=1,mode='how',paused=false,time=0,frames=0,manual=false,wt=0;S.phase='idle';
 // ---- カメラ：向きは 変えない（酔わないように）。場面の切りかえだけ パッと変える ----
