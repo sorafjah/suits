@@ -1,15 +1,15 @@
 import * as T from './three.js';
-import {CFG,VERSION} from './cfg.js?v=2026-12-29d';
-import {makeSim} from './sim.js?v=2026-12-29d';
-import {loadBin,loadMaps,bodyMat,makeRig} from './rig.js?v=2026-12-29d';
-import {makeHero,makeGun} from './hero.js?v=2026-12-29d';
-import {makeAlien} from './alien.js?v=2026-12-29d';
-import {buildStage} from './stage.js?v=2026-12-29d';
-import {makeProps} from './props.js?v=2026-12-29d';
-import {makeDebris} from './debris.js?v=2026-12-29d';
-import {makePost} from './post.js?v=2026-12-29d';
-import {makeFx} from './fx.js?v=2026-12-29d';
-import * as au from './audio.js?v=2026-12-29d';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29e';
+import {makeSim} from './sim.js?v=2026-12-29e';
+import {loadBin,loadMaps,bodyMat,makeRig} from './rig.js?v=2026-12-29e';
+import {makeHero,makeGun} from './hero.js?v=2026-12-29e';
+import {makeAlien} from './alien.js?v=2026-12-29e';
+import {buildStage} from './stage.js?v=2026-12-29e';
+import {makeProps} from './props.js?v=2026-12-29e';
+import {makeDebris} from './debris.js?v=2026-12-29e';
+import {makePost} from './post.js?v=2026-12-29e';
+import {makeFx} from './fx.js?v=2026-12-29e';
+import * as au from './audio.js?v=2026-12-29e';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a,b)=>v<a?a:v>b?b:v,qs=new URLSearchParams(location.search);
 const RED=0xff2a12,WARM=0xffd9a0,ICE=0xbdf3ff,GRN=0x2bff6e;
 // ---- 画質（重いときは 自動で下げる） ----
@@ -19,7 +19,7 @@ const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(CFG.cam.fov,1,.1,120);
 const post=makePost(R,Q);const st=buildStage(scene,Q);st.env(R);const fx=makeFx(scene);st.hide.push(fx.mesh);
 const [hm,tx,mot,car,ab,as_,ag,ak]=await Promise.all([loadBin('model/ojisan.bin?v='+VERSION),loadMaps('model/ojisan',VERSION),fetch('model/motion.json?v='+VERSION).then(r=>r.json()),loadBin('model/car.bin?v='+VERSION),...['ooki','chibi','utsu','oya'].map(n=>loadBin(`model/${n}.bin?v=${VERSION}`))]);
-const hMat=bodyMat({rim:.45,std:{side:T.DoubleSide,...tx}}),gMat=bodyMat({rim:.5}),hero=makeHero(makeRig(hm,hMat),{L:makeGun(gMat),R:makeGun(gMat)});scene.add(hero.root);hero.motions(mot);
+const hMat=bodyMat({rim:.07,spec:.1,std:{side:T.DoubleSide,roughness:1.2,envMapIntensity:.7,...tx}}),gMat=bodyMat({rim:.5}),hero=makeHero(makeRig(hm,hMat),{L:makeGun(gMat),R:makeGun(gMat)});scene.add(hero.root);hero.motions(mot);
 const pool=[];for(const[kd,m,n]of[['s',as_,8],['g',ag,4],['b',ab,3],['r',ab,1],['u',ag,1],['k',ak,1]])for(let i=0;i<n;i++){const mt=bodyMat({emi:GRN,rim:.55});mt.envMapIntensity=2.2;const a=makeAlien(makeRig(m,mt));a.kd=kd;a.root.visible=false;scene.add(a.root);pool.push(a)}
 st.hide.push(fx.pmesh);const deb=makeDebris(scene),props=makeProps(scene,st.signs,car,deb);deb.onhit=b=>{if(time-(deb.lt||0)>.07){deb.lt=time;au.se.junk(b.k)}};
 const dress=(s,o)=>{st.setStage(s,o);st.repair();deb.limits(s===2?4.1:4.5,s===2,s===2?7:0);deb.dress(s);hero.windZ=s===2?9:0;au.se.amb(s)};

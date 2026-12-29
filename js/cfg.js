@@ -1,4 +1,4 @@
-export const VERSION='2026-12-29d';
+export const VERSION='2026-12-29e';
 // 調整値はここ
 const claw=(wind,dash,len,rec,reach)=>({wind,dash,len,rec,reach});
 export const CFG={

@@ -1,5 +1,5 @@
 // 遊びの中身（絵も音も知らない。node だけで動く）
-import {CFG} from './cfg.js?v=2026-12-29d';
+import {CFG} from './cfg.js?v=2026-12-29e';
 const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,PI=Math.PI,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export function makeSim(lv=1,seed=1,stage=0){
   let rs=seed*7919+13;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
