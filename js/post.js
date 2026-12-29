@@ -1,4 +1,4 @@
-// 仕上げ：にじむ光、色しらべ、「時間がとまる」ときは 赤だけ残して 白黒に
+// 仕上げ：にじむ光、色しらべ、「時間がとまる」ときは 赤（あぶない）と 緑（敵の目）だけ残して 白黒に
 import * as T from './three.js';
 const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export function makePost(R,Q){
@@ -13,7 +13,7 @@ export function makePost(R,Q){
     void main(){vec2 d=v-.5;float r=dot(d,d);vec2 u=v;float w=uW*smoothstep(.02,.5,r);u-=d*w*.09;vec3 c;if(uW>.01||uS>.01){vec2 o=d*(uW*.018+uS*r*.012);c=vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b);}else c=texture2D(t,u).rgb;
       if(!(c.r+c.g+c.b>=0.))c=vec3(0.);c+=texture2D(b,u).rgb*.55+texture2D(b2,u).rgb*.75;
       c=aces(c*1.12);float l=dot(c,vec3(.30,.56,.14));c=mix(vec3(l),c,1.08);c=mix(c,c*c*(3.-2.*c),.30);c+=vec3(-.004,.004,.008)*(1.-l);
-      float red=smoothstep(.10,.34,c.r-max(c.g,c.b)*1.12);vec3 bw=vec3(pow(l,1.12)*1.10)*vec3(.96,1.0,1.04);c=mix(c,mix(bw,vec3(1.25,.16,.10)*max(c.r,.35),red),uS);
+      float red=smoothstep(.10,.34,c.r-max(c.g,c.b)*1.38),grn=smoothstep(.10,.30,c.g-max(c.r,c.b)*1.4);vec3 bw=vec3(pow(l,1.12)*1.10)*vec3(.96,1.0,1.04);c=mix(c,mix(mix(bw,vec3(.18,1.1,.42)*max(c.g,.3),grn),vec3(1.25,.16,.10)*max(c.r,.35),red),uS);
       c=mix(c,vec3(.75,.05,.03)*(.3+l),uH*smoothstep(.10,.42,r));c+=uF;
       c*=1.-uV*smoothstep(.12,.62,r)*(.62+uS*.25);
       c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(v*vec2(911.,517.)+uT,vec2(12.99,78.23)))*43758.5)-.5)*.022;gl_FragColor=vec4(c,1.);}`);

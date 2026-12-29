@@ -1,5 +1,5 @@
 // 主人公の動き。姿勢は「手足の先の位置」で書き、IKで骨にする
-import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-29a';
+import {T,V,Q,Limb,Gait,Chain,basis,clamp,lerp,ss,wrap} from './ik.js?v=2026-12-29b';
 const D=Math.PI/180,E=(x,y,z,o='YXZ')=>new T.Euler(x,y,z,o);
 // 姿勢：hy 腰の高さ, h 腰の回転[前後,ひねり,横], s 背中の回転, hd 頭, L/R 手の位置(むねの前が+z), gL/gR 銃の向き[上下,左右,手首のひねり], fL/fR 足首, kL/kR つま先の下がり, eL/eR ひじの向き
 const N={hx:0,hy:.965,hz:0,h:[0,0,0],s:[0,0,0],hd:[0,0,0],L:[.27,.86,.05],R:[-.27,.86,.05],gL:[-80,0,0],gR:[-80,0,0],eL:[.5,-.3,-1],eR:[-.5,-.3,-1],fL:[.11,.095,.02],fR:[-.11,.095,-.02],kL:0,kR:0,yL:12,yR:-12};

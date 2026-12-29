@@ -28,4 +28,4 @@ export function makeRig(h,mat){
   const bones=h.bones.map(n=>{const b=new T.Bone();b.name=n;return b}),J={},R=h.rest.map(r=>new T.Vector3(...r)),root=new T.Group();
   bones.forEach((b,i)=>{J[b.name]=b;const p=h.par[i];b.position.copy(R[i]);if(p>=0){b.position.sub(R[p]);bones[p].add(b)}else root.add(b);b.userData.r0=b.position.clone()});
   root.updateMatrixWorld(true);const mesh=new T.SkinnedMesh(h.geo,mat);mesh.frustumCulled=false;root.add(mesh);mesh.bind(new T.Skeleton(bones),new T.Matrix4());
-  const rest={};h.bones.forEach((n,i)=>rest[n]=R[i]);return{root,J,mesh,rest,mat,bones}}
+  mesh.userData.foe=true;const rest={};h.bones.forEach((n,i)=>rest[n]=R[i]);return{root,J,mesh,rest,mat,bones}}
